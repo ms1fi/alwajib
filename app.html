@@ -127,7 +127,7 @@ label{display:block;margin:8px 0 2px;font-size:13px;color:var(--mu)}
 <script>
 (()=>{'use strict';
 /* ====== الإعدادات ====== */
-const CFG={API:'',NEW:5000,RENEW:1000,FREE:10};
+const CFG={API:'',APP:'alwajib',NEW:5000,RENEW:1000,FREE:10};
 const EPOCH=Date.UTC(2026,0,1);
 
 const ICON='icon-192.png';
@@ -226,7 +226,7 @@ const _lc={};
 function readLic(s){
  s=String(s||'').trim();if(_lc[s]!==undefined)return _lc[s];
  let r=null;
- try{const p=s.split('.');if(p.length===2){const m=fromB64(p[0]),sg=fromB64(p[1]);if(sg.length===64&&ED.verify(sg,m,PUBB)){const f=new TextDecoder().decode(m).split('|');if(f[0]==='L1'&&f.length>=5&&isFinite(parseInt(f[2],10)))r={dev:f[1],exp:parseInt(f[2],10),pid:f[3],iat:parseInt(f[4],10)}}}}catch(e){}
+ try{const p=s.split('.');if(p.length===2){const m=fromB64(p[0]),sg=fromB64(p[1]);if(sg.length===64&&ED.verify(sg,m,PUBB)){const f=new TextDecoder().decode(m).split('|');if(f[0]==='L2'&&f[1]===CFG.APP&&f.length>=6&&isFinite(parseInt(f[3],10)))r={dev:f[2],exp:parseInt(f[3],10),pid:f[4],iat:parseInt(f[5],10)}}}}catch(e){}
  return _lc[s]=r}
 function lic(){const c=ls.g('dn_lic');if(!c)return{st:'free'};const r=readLic(c);if(!r||r.dev!==DEV)return{st:'free'};const left=r.exp-today();return{st:left>=0?'active':'expired',left,exp:r.exp,pid:r.pid}}
 function activate(s,quiet){
@@ -638,7 +638,7 @@ async function startPay(plan,btn){
  if(!CFG.API){toast('الدفع غير متاح الآن. تأكد من الإنترنت وأعد فتح التطبيق.');return}
  if(btn){btn.disabled=true;btn.textContent='جارٍ فتح صفحة الدفع…'}
  try{const back=/^https?:/.test(location.protocol)?location.href.split('#')[0]:'';
-  const j=await post('/pay',{dev:DEV,plan,pid:plan==='renew'?(ls.g('dn_pid')||''):'',back});
+  const j=await post('/pay',{app:CFG.APP,dev:DEV,plan,pid:plan==='renew'?(ls.g('dn_pid')||''):'',back});
   ls.s('dn_pend',JSON.stringify({ref:j.ref,plan,t:Date.now()}));
   location.assign(j.url);return}
  catch(e){toast(errMsg(e))}
@@ -672,13 +672,13 @@ function transferModal(pre){
  $('#t_ok',el).onclick=async e=>{const pid=$('#t_p',el).value.trim();if(!pid)return toast('اكتب الرمز');
   if(!CFG.API)return toast('خدمة النقل غير متاحة بلا اتصال بالإنترنت');
   const b=e.target;b.disabled=true;
-  try{const j=await post('/recover',{dev:DEV,pid});activate(j.license,true);if(lic().st!=='free'){close();render();toast('تم نقل الاشتراك ✓ حتى '+fmtDate(dayISO(j.exp)))}else toast('تعذّر التفعيل')}
+  try{const j=await post('/recover',{app:CFG.APP,dev:DEV,pid});activate(j.license,true);if(lic().st!=='free'){close();render();toast('تم نقل الاشتراك ✓ حتى '+fmtDate(dayISO(j.exp)))}else toast('تعذّر التفعيل')}
   catch(er){toast(errMsg(er))}
   b.disabled=false}}
 async function autoRecover(pid){
  if(!CFG.API)return transferModal(pid);
  toast('جارٍ استرجاع اشتراكك…');
- try{const j=await post('/recover',{dev:DEV,pid});if(activate(j.license,true)||lic().st!=='free'){render();toast('رجع اشتراكك ✓ حتى '+fmtDate(dayISO(j.exp)))}}
+ try{const j=await post('/recover',{app:CFG.APP,dev:DEV,pid});if(activate(j.license,true)||lic().st!=='free'){render();toast('رجع اشتراكك ✓ حتى '+fmtDate(dayISO(j.exp)))}}
  catch(e){if(e&&e.code==='unknown_purchase')return;toast(errMsg(e));transferModal(pid)}}
 function actModal(limit){
  const L=lic(),n=names().size,plan=L.st==='free'?'new':'renew',price=plan==='new'?CFG.NEW:CFG.RENEW,pid=L.pid||'';
