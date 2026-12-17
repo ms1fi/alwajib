@@ -127,7 +127,7 @@ label{display:block;margin:8px 0 2px;font-size:13px;color:var(--mu)}
 <script>
 (()=>{'use strict';
 /* ====== الإعدادات ====== */
-const CFG={API:'',APP:'alwajib',NEW:5000,RENEW:1000,FREE:10};
+const CFG={API:'',APP:'alwajib',NEW:10000,RENEW:1000,TRIAL:3};
 const EPOCH=Date.UTC(2026,0,1);
 
 const ICON='icon-192.png';
@@ -215,8 +215,20 @@ const ED=(()=>{
  return{sha512,verify}})();
 /*ED_END*/
 const normDev=s=>{const t=String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return t.length===8?t.slice(0,4)+'-'+t.slice(4):''};
-let DEV=ls.g('dn_dev');
-if(!normDev(DEV)){const al='ABCDEFGHJKMNPQRSTUVWXYZ23456789',r=new Uint8Array(8);(window.crypto||{getRandomValues:a=>a.forEach((_,i)=>a[i]=Math.random()*256)}).getRandomValues(r);DEV=normDev([...r].map(x=>al[x%al.length]).join(''));ls.s('dn_dev',DEV)}
+/* معرّف الجهاز يُحفظ في أكثر من مخزن حتى لا يضيع بحذف التطبيق */
+const ck={g(k){try{const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}catch(e){return null}},s(k,v){try{document.cookie=k+'='+encodeURIComponent(v)+';max-age=315360000;path=/;SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch(e){}}};
+const idb=(mode,fn)=>new Promise(res=>{try{const r=indexedDB.open('wajib',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{try{const t=r.result.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>res(null)}catch(e){res(null)}};r.onerror=()=>res(null)}catch(e){res(null)}});
+const KV={async g(k){const a=await idb('readonly',s=>s.get(k));if(a)return a;try{const r=await(await caches.open('wajib-id')).match('__'+k);if(r)return await r.text()}catch(e){}return null},
+ async s(k,v){await idb('readwrite',s=>s.put(v,k));try{await(await caches.open('wajib-id')).put('__'+k,new Response(v))}catch(e){}}};
+let DEV=ls.g('dn_dev')||ck.g('dn_dev'),devNew=false;
+if(!normDev(DEV)){devNew=true;const al='ABCDEFGHJKMNPQRSTUVWXYZ23456789',r=new Uint8Array(8);(window.crypto||{getRandomValues:a=>a.forEach((_,i)=>a[i]=Math.random()*256)}).getRandomValues(r);DEV=normDev([...r].map(x=>al[x%al.length]).join(''))}
+ls.s('dn_dev',DEV);ck.s('dn_dev',DEV);
+const devReady=(async()=>{try{
+ if(devNew){const o=normDev(await KV.g('dev'));if(o&&o!==DEV){DEV=o;ls.s('dn_dev',DEV);ck.s('dn_dev',DEV)}}
+ await KV.s('dev',DEV);
+ if(!ls.g('dn_lic')){const l=await KV.g('lic');if(l)ls.s('dn_lic',l)}
+ if(!ls.g('dn_trial')){const t=ck.g('dn_trial')||await KV.g('trial');if(t)ls.s('dn_trial',t)}
+}catch(e){}})();
 const dayNum=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5)};
 const today=()=>{const mx=parseInt(ls.g('dn_max')||'0',10),t=Math.max(dayNum(),mx||0);if(t>mx)ls.s('dn_max',String(t));return t};
 const dayISO=n=>new Date(EPOCH+n*864e5).toISOString().slice(0,10);
@@ -228,6 +240,16 @@ function readLic(s){
  let r=null;
  try{const p=s.split('.');if(p.length===2){const m=fromB64(p[0]),sg=fromB64(p[1]);if(sg.length===64&&ED.verify(sg,m,PUBB)){const f=new TextDecoder().decode(m).split('|');if(f[0]==='L2'&&f[1]===CFG.APP&&f.length>=6&&isFinite(parseInt(f[3],10)))r={dev:f[2],exp:parseInt(f[3],10),pid:f[4],iat:parseInt(f[5],10)}}}}catch(e){}
  return _lc[s]=r}
+const _tc={};
+function readT(s){s=String(s||'').trim();if(_tc[s]!==undefined)return _tc[s];let r=null;
+ try{const p=s.split('.');if(p.length===2){const m=fromB64(p[0]),sg=fromB64(p[1]);if(sg.length===64&&ED.verify(sg,m,PUBB)){const f=new TextDecoder().decode(m).split('|');if(f[0]==='T2'&&f[1]===CFG.APP&&f.length>=5)r={dev:f[2],ends:parseInt(f[3],10)*1000,now:parseInt(f[4],10)*1000}}}}catch(e){}
+ return _tc[s]=r}
+/* التجربة المجانية: وقتها من الخادم، وتُكشف إعادة الساعة للوراء */
+function trial(){const t=readT(ls.g('dn_trial')||ck.g('dn_trial'));if(!t||t.dev!==DEV)return{st:'none'};
+ const n=Date.now()+(parseInt(ls.g('dn_toff')||'0',10)||0),mx=parseInt(ls.g('dn_tmax')||'0',10)||0;
+ if(mx&&n<mx-6e5)return{st:'clock'};if(n>mx)ls.s('dn_tmax',String(n));
+ const left=t.ends-Math.max(n,mx);return left>0?{st:'on',left,ends:t.ends}:{st:'ended'}}
+const leftTxt=ms=>{if(ms>=864e5){const d=Math.ceil(ms/864e5);return d===1?'يوم واحد':d===2?'يومان':d+' أيام'}const h=Math.max(1,Math.ceil(ms/36e5));return h===1?'ساعة':h===2?'ساعتان':h+' ساعات'};
 function lic(){const c=ls.g('dn_lic');if(!c)return{st:'free'};const r=readLic(c);if(!r||r.dev!==DEV)return{st:'free'};const left=r.exp-today();return{st:left>=0?'active':'expired',left,exp:r.exp,pid:r.pid}}
 function activate(s,quiet){
  const r=readLic(s);
@@ -235,7 +257,7 @@ function activate(s,quiet){
  const cur=readLic(ls.g('dn_lic')||'');
  ls.d('dn_pend');
  if(cur&&cur.dev===DEV&&cur.exp>=r.exp){if(!quiet)toast('اشتراكك الحالي أحدث من هذا الترخيص');return false}
- ls.s('dn_lic',String(s).trim());ls.s('dn_pid',r.pid);
+ ls.s('dn_lic',String(s).trim());ls.s('dn_pid',r.pid);KV.s('lic',String(s).trim());
  toast('تم التفعيل ✓ حتى '+fmtDate(dayISO(r.exp)));return true}
 
 /* ====== البيانات ====== */
@@ -261,7 +283,7 @@ const QA={IQD:[5000,10000,25000,50000,100000],USD:[10,20,50,100]};
 const W=(a,c)=>a*(c==='USD'?1500:1);
 
 function names(excl){const m=new Set();S.events.forEach(e=>e.entries.forEach(x=>{if(x.id!==excl)m.add(norm(x.name))}));S.given.forEach(x=>{if(x.id!==excl)m.add(norm(x.name))});S.debts.forEach(x=>{if(x.id!==excl)m.add(norm(x.name))});return m}
-function canAdd(name,excl){if(lic().st==='active')return true;const n=names(excl);return n.has(norm(name))||n.size<CFG.FREE}
+function canAdd(name,excl){return lic().st==='active'||trial().st==='on'}
 function evStats(ev){const tot={},max={},pp=new Set();ev.entries.forEach(x=>{pp.add(norm(x.name));if(x.kind==='cash'&&x.amt>0){tot[x.cur]=(tot[x.cur]||0)+x.amt;if(!max[x.cur]||x.amt>max[x.cur].amt)max[x.cur]={amt:x.amt,name:x.name}}});return{tot,max,people:pp.size}}
 function sortEntries(l,s){const a=l.slice();if(s==='big')a.sort((p,q)=>W(q.amt,q.cur)-W(p.amt,p.cur));else if(s==='name')a.sort((p,q)=>p.name.localeCompare(q.name,'ar'));else if(s==='new')a.sort((p,q)=>(q.ts||0)-(p.ts||0));return a}
 
@@ -317,7 +339,7 @@ function rEvents(){
  $('#main').innerHTML=h}
 $('#main').addEventListener('click',e=>{
  const a=e.target.closest('[data-a]'),c=e.target.closest('[data-ev]');
- if(a&&!a.closest('.row')&&!a.closest('.pp')){const k=a.dataset.a;if(k==='new')evModal();else if(k==='renew')actModal(false);else if(k==='upn')upcModal();else if(k==='bkp')doBackup();else if(k==='snz'){ls.s('dn_snz',String(Date.now()+864e5));render()}return}
+ if(a&&!a.closest('.row')&&!a.closest('.pp')){const k=a.dataset.a;if(k==='new')evModal();else if(k==='renew')actModal(false);else if(k==='trial')syncTrial(true);else if(k==='upn')upcModal();else if(k==='bkp')doBackup();else if(k==='snz'){ls.s('dn_snz',String(Date.now()+864e5));render()}return}
  if(c&&!a)openEv(c.dataset.ev)});
 
 function evModal(ev){
@@ -397,7 +419,7 @@ async function addEntry(){
   ev.entries.push({id:uid(),name:x.name,amt:kind==='cash'?x.amt:x.amt||0,cur,kind,note,thanked:false,returned:false,ts:t0+n});n++});
  if(n)save();
  const rest=left.concat(R.bad);$('#qn').value=rest.join('\n');if(!rest.length)$('#qt').value='';grow();qprev();rList(ev);$('#qn').focus();
- if(stop){toast('حُفظ '+n+' — وصلت إلى حدّ النسخة المجانية');actModal(true)}
+ if(stop){toast('حُفظ '+n+' — انتهت التجربة المجانية');actModal(true)}
  else toast(rest.length?'حُفظ '+n+' ✓ — صحّح الأسطر المتبقية':'تم حفظ '+n+' اسم ✓')}
 function done(ev,name){save();$('#qn').value='';$('#qt').value='';grow();qprev();rList(ev);$('#qn').focus();toast('تم ✓ '+name)}
 const latin=s=>String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.');
@@ -630,7 +652,7 @@ function pinModal(){
  $('#n_x',el).onclick=close;$('#n_ok',el).onclick=()=>{const a=digits($('#n_p',el).value),b=digits($('#n_q',el).value);if(!/^\d{4}$/.test(a))return toast('أدخل 4 أرقام');if(a!==b)return toast('الرقمان غير متطابقين');ls.s('dn_pin',pinH(a));close();toast('تم تفعيل القفل')}}
 
 /* ====== الاشتراك والدفع ====== */
-const ERR={gateway_error:'تعذّر فتح بوابة الدفع الآن. حاول بعد قليل.',unknown_purchase:'لم نجد اشتراكاً بهذا الرمز.',limit_reached:'استُنفدت مرات النقل المسموحة (3).',bad_pid:'رمز الاسترجاع غير صحيح.',unknown_order:'الطلب غير معروف.',bad_device:'معرّف الجهاز غير صالح.',not_active:'الدفع غير مفعّل بعد. حاول لاحقاً.'};
+const ERR={gateway_error:'تعذّر فتح بوابة الدفع الآن. حاول بعد قليل.',unknown_purchase:'لم نجد اشتراكاً بهذا الرمز.',limit_reached:'استُنفدت مرات النقل المسموحة (3).',bad_pid:'رمز الاسترجاع غير صحيح.',unknown_order:'الطلب غير معروف.',bad_device:'معرّف الجهاز غير صالح.',not_active:'الدفع غير مفعّل بعد. حاول لاحقاً.',too_many:'محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.'};
 const errMsg=e=>e&&e.code&&ERR[e.code]?ERR[e.code]:(e&&e.name==='TypeError')?'لا يوجد اتصال بالإنترنت. تأكد من الشبكة ثم أعد المحاولة.':'حدث خطأ غير متوقع. حاول مرة أخرى.';
 async function api(path,opt){const r=await fetch(CFG.API.replace(/\/$/,'')+path,Object.assign({cache:'no-store'},opt));let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.error||'http');er.code=j.error||'';throw er}return j}
 const post=(path,b)=>api(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
@@ -661,10 +683,39 @@ function payDone(exp){$$('.md').forEach(m=>m._close&&m._close());const q=$('#qn'
  const{el,close}=modal('<div style="text-align:center"><div style="font-size:54px">🎉</div><h3>تم التفعيل بنجاح</h3><p class="mq">اشتراكك فعّال حتى <b>'+fmtDate(dayISO(exp))+'</b>. أضف ما تشاء من الأسماء بلا حدود.</p><div class="hint">خذ نسخة احتياطية الآن، فبياناتك محفوظة في هاتفك فقط.</div><div class="bt"><button class="pri" id="d_bk">💾 نسخة احتياطية</button><button class="gh" id="d_x">حسناً</button></div></div>');
  $('#d_x',el).onclick=close;$('#d_bk',el).onclick=()=>{close();doBackup()}}
 setInterval(()=>{if(!document.hidden&&ls.g('dn_pend'))pollPay(true)},4000);
+function trialTxt(){const T=trial();
+ if(T.st==='on')return'🎁 تجربتك المجانية فعّالة، باقي <b>'+leftTxt(T.left)+'</b>. بعدها تحتاج اشتراكاً لإضافة أسماء جديدة.';
+ if(T.st==='ended')return'⏰ انتهت تجربتك المجانية. بياناتك محفوظة والتصدير والنسخ تعمل، ولإضافة أسماء جديدة اشترك.';
+ if(T.st==='clock')return'⏰ ساعة هاتفك غير مضبوطة. صحّح الوقت وافتح الإنترنت، ثم أعد فتح التطبيق.';
+ return'🌐 افتح الإنترنت مرة واحدة حتى تبدأ تجربتك المجانية ('+CFG.TRIAL+' أيام كاملة).'}
+let trialBusy=false;
+async function syncTrial(loud){
+ if(trialBusy||!CFG.API||lic().st!=='free')return;trialBusy=true;
+ try{await devReady;const j=await post('/trial',{app:CFG.APP,dev:DEV,fp:fpr()});const t=readT(j.token);
+  if(t&&t.dev===DEV){ls.s('dn_trial',j.token);ck.s('dn_trial',j.token);KV.s('trial',j.token);ls.s('dn_toff',String(t.now-Date.now()));ls.s('dn_tmax',String(t.now));render();if(loud)toast(trial().st==='on'?'بدأت تجربتك المجانية ✓':'انتهت التجربة المجانية لهذا الهاتف')}}
+ catch(e){if(loud)toast(errMsg(e))}
+ trialBusy=false}
+async function syncLic(){const L=lic();if(!CFG.API||!L.pid)return;
+ if(Date.now()-(parseInt(ls.g('dn_chk')||'0',10)||0)<6*36e5)return;
+ try{const j=await post('/check',{app:CFG.APP,dev:DEV,pid:L.pid});ls.s('dn_chk',String(Date.now()));
+  if(j.ok===false&&['moved','revoked','unknown'].includes(j.why)){ls.d('dn_lic');KV.s('lic','');render();toast(j.why==='moved'?'اشتراكك انتقل إلى هاتف آخر':'اشتراكك غير صالح')}
+  else if(j.ok&&j.license)activate(j.license,true)}catch(e){}}
+/* بصمة ثابتة للهاتف (بلا أي بيانات شخصية) حتى لا تتكرر التجربة بحذف التطبيق */
+function fpr(){const p=[];
+ try{const s=screen;p.push(Math.max(s.width,s.height)+'x'+Math.min(s.width,s.height),window.devicePixelRatio||1,s.colorDepth)}catch(e){}
+ try{p.push(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(e){}
+ const n=navigator;p.push((n.languages||[n.language]).join(','),n.hardwareConcurrency||0,n.deviceMemory||0,n.maxTouchPoints||0,n.platform||'',String(n.userAgent||'').replace(/(Chrome|Version|Safari|AppleWebKit|Firefox|SamsungBrowser|OPR|EdgA|Edg)\/[\d.]+/g,'$1'));
+ try{const c=document.createElement('canvas');c.width=240;c.height=60;const x=c.getContext('2d');x.textBaseline='top';x.font='16px Arial';x.fillStyle='#f60';x.fillRect(10,10,100,30);x.fillStyle='#069';x.fillText('Wajib ✓ 2026 دفتر',4,20);x.strokeStyle='rgba(120,30,200,.7)';x.beginPath();x.arc(150,30,20,0,6);x.stroke();p.push(sha256(c.toDataURL()))}catch(e){}
+ try{const g=document.createElement('canvas').getContext('webgl');if(g){const d=g.getExtension('WEBGL_debug_renderer_info');p.push(g.getParameter(d?d.UNMASKED_VENDOR_WEBGL:g.VENDOR),g.getParameter(d?d.UNMASKED_RENDERER_WEBGL:g.RENDERER))}}catch(e){}
+ return sha256(p.join('|'))}
 function licBanner(){const L=lic();
  if(L.st==='active'&&L.left<=14)return'<div class="banner"><span>⏳ ينتهي اشتراكك بعد '+L.left+' يوماً ('+fmtDate(dayISO(L.exp))+').</span><button class="pri" data-a="renew">جدّد '+fmt(CFG.RENEW)+'</button></div>';
  if(L.st==='expired')return'<div class="banner"><span>⏰ انتهى اشتراكك. بياناتك والنسخ والتصدير تعمل، لكن إضافة الأسماء الجديدة متوقفة.</span><button class="pri" data-a="renew">جدّد '+fmt(CFG.RENEW)+'</button></div>';
  if(L.st==='free'&&ls.g('dn_pend'))return'<div class="banner"><span>⏳ ننتظر تأكيد الدفع… يتفعّل وحده خلال لحظات.</span><button data-a="chk">تحقّق</button></div>';
+ if(L.st==='free'){const T=trial();
+  if(T.st==='on')return'<div class="banner"><span>🎁 تجربة مجانية: باقي '+leftTxt(T.left)+'.</span><button class="pri" data-a="renew">اشترك</button></div>';
+  if(T.st==='none')return'<div class="banner"><span>🌐 افتح الإنترنت لتبدأ تجربتك المجانية ('+CFG.TRIAL+' أيام).</span><button class="pri" data-a="trial">ابدأ</button></div>';
+  return'<div class="banner"><span>'+trialTxt().replace(/<\/?b>/g,'')+'</span><button class="pri" data-a="renew">اشترك '+fmt(CFG.NEW)+'</button></div>'}
  return''}
 function transferModal(pre){
  const{el,close}=modal('<h3>🔁 نقل الاشتراك</h3><div class="hint">انتقلتَ إلى هاتف جديد؟ اكتب رمز الاسترجاع (تجده في «الاشتراك» على هاتفك القديم أو داخل ملف النسخة الاحتياطية). يمكن النقل 3 مرات، ولا تدفع مرة ثانية.</div><input id="t_p" placeholder="رمز الاسترجاع" autocomplete="off" style="direction:ltr;text-align:center" value="'+esc(pre||'')+'"><div class="bt"><button class="pri" id="t_ok">نقل</button><button class="gh" id="t_x">إغلاق</button></div>');
@@ -685,7 +736,7 @@ function actModal(limit){
  let st;
  if(L.st==='active')st='<p class="mq">✅ اشتراكك فعّال حتى <b>'+fmtDate(dayISO(L.exp))+'</b> (باقي '+L.left+' يوماً).</p>';
  else if(L.st==='expired')st='<p class="mq">⏰ انتهى اشتراكك في <b>'+fmtDate(dayISO(L.exp))+'</b>. بياناتك محفوظة والتصدير والنسخ يعملان، لكن لا يمكن إضافة أسماء جديدة حتى تجدّد.</p>';
- else st='<p class="mq">'+(limit?'وصلت إلى حدّ النسخة المجانية ('+CFG.FREE+' أسماء). ':'')+'النسخة المجانية: <b>'+n+' / '+CFG.FREE+'</b> أسماء.</p>';
+ else st='<p class="mq">'+trialTxt()+'</p>';
  const showPay=L.st!=='active'||L.left<=30;
  const{el,close}=modal('<h3>🔑 الاشتراك</h3>'+st+(showPay?'<div class="hint">'+(plan==='new'?'اشتراك أول مرة <b>'+fmt(CFG.NEW)+' د.ع</b> يشمل سنة كاملة بأسماء بلا حدود، ثم التجديد السنوي <b>'+fmt(CFG.RENEW)+' د.ع</b> فقط.':'التجديد لسنة إضافية <b>'+fmt(CFG.RENEW)+' د.ع</b>.')+' ادفع بالبطاقة أو المحفظة، ثم يتفعّل وحده.</div><button class="pri wide" id="a_pay">'+(plan==='new'?'ادفع ':'جدّد ')+fmt(price)+' د.ع</button><button class="wide" id="a_chk">دفعتُ ولم يتفعّل — تحقّق</button>':'')+
  (pid?'<label>رمز الاسترجاع (سرّي — احتفظ به لنقل الاشتراك إلى هاتف جديد)</label><div class="devid" style="font-size:16px">'+esc(pid)+'</div><button class="gh wide" id="a_pc">نسخ الرمز</button>':'')+
@@ -798,13 +849,13 @@ $('#hy').onclick=()=>{ls.s('dn_hide',ls.g('dn_hide')==='1'?'0':'1');applyTheme()
 /* ====== الترحيب ====== */
 function welcome(again){
  const L=lic();
- const{el,close}=modal('<div class="wl"><img class="lg big" src="'+ICON+'" alt=""><h2>دفتر الواجب</h2><p class="wl1">سجّل نقوط أعراسك وفواتحك ومناسباتك، واعرف بضغطة ماذا تردّ لكل شخص.</p><div class="wl2"><div>💍 سجّل من دفع في عرسك أو فاتحتك بالاسم والمبلغ</div><div>⚖️ اعرف ماذا تردّ لكل شخص في مناسبته</div><div>📄 كشف PDF مرتّب، وشكر بالواتساب بضغطة</div><div>🔒 بياناتك في هاتفك فقط، بلا حساب ولا تسجيل</div></div><div class="price"><div><b>مجاناً</b><small>أول '+CFG.FREE+' أسماء</small></div><div class="hl"><b>'+fmt(CFG.NEW)+' د.ع</b><small>سنة كاملة بلا حدود</small></div><div><b>'+fmt(CFG.RENEW)+' د.ع</b><small>التجديد السنوي</small></div></div><div class="hint">⚠️ بياناتك محفوظة في هذا الهاتف فقط. خذ «نسخة احتياطية» من القائمة ⋮ بين وقت وآخر، حتى لا تضيع إن تغيّر الهاتف.</div><button class="pri wide" id="w_go">'+(again?'حسناً':'ابدأ الآن')+'</button>'+(again?'':'<button class="gh wide" id="w_rs">📥 عندك نسخة سابقة؟ استرجعها</button>')+'</div>',()=>ls.s('dn_wl','1'));
+ const{el,close}=modal('<div class="wl"><img class="lg big" src="'+ICON+'" alt=""><h2>دفتر الواجب</h2><p class="wl1">سجّل نقوط أعراسك وفواتحك ومناسباتك، واعرف بضغطة ماذا تردّ لكل شخص.</p><div class="wl2"><div>💍 سجّل من دفع في عرسك أو فاتحتك بالاسم والمبلغ</div><div>⚖️ اعرف ماذا تردّ لكل شخص في مناسبته</div><div>📄 كشف PDF مرتّب، وشكر بالواتساب بضغطة</div><div>🔒 بياناتك في هاتفك فقط، بلا حساب ولا تسجيل</div></div><div class="price"><div><b>'+CFG.TRIAL+' أيام</b><small>تجربة كاملة مجاناً</small></div><div class="hl"><b>'+fmt(CFG.NEW)+' د.ع</b><small>سنة كاملة بلا حدود</small></div><div><b>'+fmt(CFG.RENEW)+' د.ع</b><small>التجديد السنوي</small></div></div><div class="hint">⚠️ بياناتك محفوظة في هذا الهاتف فقط. خذ «نسخة احتياطية» من القائمة ⋮ بين وقت وآخر، حتى لا تضيع إن تغيّر الهاتف.</div><button class="pri wide" id="w_go">'+(again?'حسناً':'ابدأ الآن')+'</button>'+(again?'':'<button class="gh wide" id="w_rs">📥 عندك نسخة سابقة؟ استرجعها</button>')+'</div>',()=>ls.s('dn_wl','1'));
  $('#w_go',el).onclick=close;if($('#w_rs',el))$('#w_rs',el).onclick=()=>{close();restore()}}
 
 /* ====== القائمة ====== */
 function menu(){
  const L=lic(),pin=!!ls.g('dn_pin'),dk=ls.g('dn_th')==='dark';
- const{el,close}=modal('<h3>القائمة</h3><button class="mi" data-m="act">🔑 الاشتراك<small>'+(L.st==='active'?'فعّال حتى '+fmtDate(dayISO(L.exp)):L.st==='expired'?'منتهٍ — جدّد بـ '+fmt(CFG.RENEW)+' د.ع':'النسخة المجانية: '+names().size+' / '+CFG.FREE+' أسماء')+'</small></button><button class="mi" data-m="bk">💾 حفظ نسخة احتياطية<small>في Google Drive أو الهاتف، حتى لا تضيع بياناتك.</small></button><button class="mi" data-m="rs">📥 استرجاع نسخة<small>من ملف حفظته سابقاً، بدمج أو استبدال.</small></button><button class="mi" data-m="yr">📆 ملخص السنة<small>ما استلمتَه وما دفعتَه في سنة محددة.</small></button><button class="mi" data-m="csv">📊 تصدير كل البيانات (CSV)<small>يُفتح في Excel.</small></button><button class="mi" data-m="th">'+(dk?'☀️ الوضع النهاري':'🌙 الوضع الليلي')+'</button><button class="mi" data-m="pin">🔒 قفل برقم سري<small>'+(pin?'مفعّل':'غير مفعّل')+'</small></button><button class="mi" data-m="ab">ℹ️ عن التطبيق<small>المزايا والأسعار وأين تُحفظ بياناتك.</small></button>');
+ const{el,close}=modal('<h3>القائمة</h3><button class="mi" data-m="act">🔑 الاشتراك<small>'+(L.st==='active'?'فعّال حتى '+fmtDate(dayISO(L.exp)):L.st==='expired'?'منتهٍ — جدّد بـ '+fmt(CFG.RENEW)+' د.ع':(trial().st==='on'?'تجربة مجانية: باقي '+leftTxt(trial().left):trial().st==='none'?'التجربة المجانية لم تبدأ بعد':'انتهت التجربة — اشترك بـ '+fmt(CFG.NEW)+' د.ع'))+'</small></button><button class="mi" data-m="bk">💾 حفظ نسخة احتياطية<small>في Google Drive أو الهاتف، حتى لا تضيع بياناتك.</small></button><button class="mi" data-m="rs">📥 استرجاع نسخة<small>من ملف حفظته سابقاً، بدمج أو استبدال.</small></button><button class="mi" data-m="yr">📆 ملخص السنة<small>ما استلمتَه وما دفعتَه في سنة محددة.</small></button><button class="mi" data-m="csv">📊 تصدير كل البيانات (CSV)<small>يُفتح في Excel.</small></button><button class="mi" data-m="th">'+(dk?'☀️ الوضع النهاري':'🌙 الوضع الليلي')+'</button><button class="mi" data-m="pin">🔒 قفل برقم سري<small>'+(pin?'مفعّل':'غير مفعّل')+'</small></button><button class="mi" data-m="ab">ℹ️ عن التطبيق<small>المزايا والأسعار وأين تُحفظ بياناتك.</small></button>');
  el.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;close();if(m==='bk')doBackup();else if(m==='rs')restore();else if(m==='csv')csvAll();else if(m==='yr')yearModal();else if(m==='th'){ls.s('dn_th',dk?'light':'dark');applyTheme()}else if(m==='pin')pinModal();else if(m==='act')actModal(false);else if(m==='ab')welcome(true)}}
 $('#main').addEventListener('click',e=>{const a=e.target.closest('[data-a=chk]');if(a)pollPay(false)});
 
@@ -826,8 +877,9 @@ const hashLic=()=>{const m=location.hash.match(/lic=([A-Za-z0-9_.\-]+)/),p=locat
  if(p)setTimeout(()=>pollPay(true),300)};
 hashLic();addEventListener('hashchange',hashLic);
 if(!CFG.API)CFG.API=ls.g('dn_api')||'';
-if(/^https?:/.test(location.protocol)){fetch('config.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j.api==='string'&&j.api&&/^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost)/.test(j.api)){CFG.API=j.api;ls.s('dn_api',j.api)}if(CFG.API)fetch(CFG.API.replace(/\/$/,'')+'/health',{cache:'no-store'}).catch(()=>{});pollPay(true);render()}).catch(()=>{});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
-today();arNode(document.body);lockUI();render();pollPay(true);
+if(/^https?:/.test(location.protocol)){fetch('config.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j.api==='string'&&j.api&&/^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost)/.test(j.api)){CFG.API=j.api;ls.s('dn_api',j.api)}if(CFG.API)fetch(CFG.API.replace(/\/$/,'')+'/health',{cache:'no-store'}).catch(()=>{});pollPay(true);render();devReady.then(()=>{syncTrial(false);syncLic()})}).catch(()=>{});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+today();arNode(document.body);lockUI();render();pollPay(true);devReady.then(render);
 if(!ls.g('dn_wl')&&!S.events.length)welcome(false);
 })();
 </script>
