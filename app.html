@@ -596,16 +596,23 @@ function csvAll(){
  S.given.forEach(g=>r.push(['دفعتُ',g.occ,g.name,g.amt,g.cur==='USD'?'دولار':'دينار',kindLbl(g.kind),g.note,g.date].map(csvc).join(',')));
  S.debts.forEach(d=>r.push([d.dir==='in'?'دين لي':'دين عليّ','',d.name,dRem(d),d.cur==='USD'?'دولار':'دينار','',d.note,d.due||d.date].map(csvc).join(',')));
  download(new Blob(['﻿'+r.join('\r\n')],{type:'text/csv;charset=utf-8'}),'alwajib-all.csv');toast('تم تصدير CSV')}
+function bkFile(){const n='alwajib-backup-'+todayISO()+'.json',s=JSON.stringify({app:'alwajib',v:1,at:Date.now(),pid:ls.g('dn_pid')||'',data:S});return{n,b:new Blob([s],{type:'application/json'})}}
+function bkDone(){ls.s('dn_bk',String(Date.now()));if(!V.ev)render()}
 function doBackup(){
- const b=new Blob([JSON.stringify({app:'alwajib',v:1,at:Date.now(),pid:ls.g('dn_pid')||'',data:S})],{type:'application/json'});
- download(b,'alwajib-'+todayISO()+'.json');ls.s('dn_bk',String(Date.now()));toast('تم حفظ النسخة الاحتياطية ✓');if(!V.ev)render()}
+ const{el,close}=modal('<h3>💾 نسخة احتياطية</h3><div class="hint">احفظ نسختك في <b>Google Drive</b> حتى لا تضيع لو انحذف التطبيق أو تغيّر الهاتف. لاسترجاعها: القائمة ⋮ ← «استرجاع نسخة» ← اختر الملف من Drive، ويرجع اشتراكك وحده.</div><button class="mi" id="b_dr">☁️ احفظ في Google Drive<small>اضغط، ثم اختر «Drive» من القائمة التي تظهر.</small></button><button class="mi" id="b_ph">📥 احفظ في الهاتف<small>ملف في مجلد التنزيلات.</small></button><div class="bt"><button class="gh" id="b_x">إغلاق</button></div>');
+ $('#b_x',el).onclick=close;
+ $('#b_ph',el).onclick=()=>{const f=bkFile();download(f.b,f.n);close();bkDone();toast('حُفظت النسخة في التنزيلات ✓')};
+ $('#b_dr',el).onclick=async()=>{const f=bkFile();let file=null;try{file=new File([f.b],f.n,{type:'application/json'})}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:'نسخة دفتر الواجب'});close();bkDone();toast('تم ✓ تأكد أنك اخترت Drive وضغطت حفظ')}catch(e){if(e&&e.name!=='AbortError')toast('تعذّر فتح المشاركة، جرّب «احفظ في الهاتف»')}}
+  else{download(f.b,f.n);close();bkDone();toast('حُفظ الملف في التنزيلات. ارفعه إلى Drive من تطبيق Drive ← ＋ ← رفع')}}}
 function restore(){
- const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+ const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain,application/octet-stream';
  i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{
   let d,bpid='';try{const j=JSON.parse(r.result);if(!j||(!j.data&&!Array.isArray(j.events)))throw 0;d=clean(j.data||j);bpid=typeof j.pid==='string'?j.pid:''}catch(e){return toast('الملف غير صالح')}
   const k=await ask('الملف يحوي '+d.events.length+' مناسبة و'+d.given.length+' دفعة'+(d.debts.length?' و'+d.debts.length+' دين':'')+'. كيف تسترجعه؟',[['m','دمج مع الموجود','pri'],['r','استبدال كل شيء','dg'],['c','إلغاء','gh']]);
   if(k==='r')S=d;else if(k==='m'){d.events.forEach(ev=>{const o=S.events.find(z=>z.id===ev.id);if(!o)S.events.push(ev);else ev.entries.forEach(x=>{if(!o.entries.some(z=>z.id===x.id))o.entries.push(x)})});d.given.forEach(g=>{if(!S.given.some(z=>z.id===g.id))S.given.push(g)});d.debts.forEach(g=>{if(!S.debts.some(z=>z.id===g.id))S.debts.push(g)});d.upc.forEach(g=>{if(!S.upc.some(z=>z.id===g.id))S.upc.push(g)});Object.keys(d.phones).forEach(p=>{if(!S.phones[p])S.phones[p]=d.phones[p]})}else return;
-  save();V.ev=null;render();toast('تم الاسترجاع ✓');if(bpid&&lic().st==='free'&&CFG.API)setTimeout(()=>transferModal(bpid),600)};r.readAsText(f)};i.click()}
+  save();V.ev=null;render();toast('تم الاسترجاع ✓');if(bpid&&lic().st==='free')setTimeout(()=>autoRecover(bpid),600)};r.readAsText(f)};i.click()}
 
 /* ====== القفل ====== */
 const pinH=p=>sha256('pin|'+p);
@@ -668,6 +675,11 @@ function transferModal(pre){
   try{const j=await post('/recover',{dev:DEV,pid});activate(j.license,true);if(lic().st!=='free'){close();render();toast('تم نقل الاشتراك ✓ حتى '+fmtDate(dayISO(j.exp)))}else toast('تعذّر التفعيل')}
   catch(er){toast(errMsg(er))}
   b.disabled=false}}
+async function autoRecover(pid){
+ if(!CFG.API)return transferModal(pid);
+ toast('جارٍ استرجاع اشتراكك…');
+ try{const j=await post('/recover',{dev:DEV,pid});if(activate(j.license,true)||lic().st!=='free'){render();toast('رجع اشتراكك ✓ حتى '+fmtDate(dayISO(j.exp)))}}
+ catch(e){if(e&&e.code==='unknown_purchase')return;toast(errMsg(e));transferModal(pid)}}
 function actModal(limit){
  const L=lic(),n=names().size,plan=L.st==='free'?'new':'renew',price=plan==='new'?CFG.NEW:CFG.RENEW,pid=L.pid||'';
  let st;
@@ -786,13 +798,13 @@ $('#hy').onclick=()=>{ls.s('dn_hide',ls.g('dn_hide')==='1'?'0':'1');applyTheme()
 /* ====== الترحيب ====== */
 function welcome(again){
  const L=lic();
- const{el,close}=modal('<div class="wl"><img class="lg big" src="'+ICON+'" alt=""><h2>دفتر الواجب</h2><p class="wl1">سجّل نقوط أعراسك وفواتحك ومناسباتك، واعرف بضغطة ماذا تردّ لكل شخص.</p><div class="wl2"><div>💍 سجّل من دفع في عرسك أو فاتحتك بالاسم والمبلغ</div><div>⚖️ اعرف ماذا تردّ لكل شخص في مناسبته</div><div>📄 كشف PDF مرتّب، وشكر بالواتساب بضغطة</div><div>🔒 بياناتك في هاتفك فقط، بلا حساب ولا تسجيل</div></div><div class="price"><div><b>مجاناً</b><small>أول '+CFG.FREE+' أسماء</small></div><div class="hl"><b>'+fmt(CFG.NEW)+' د.ع</b><small>سنة كاملة بلا حدود</small></div><div><b>'+fmt(CFG.RENEW)+' د.ع</b><small>التجديد السنوي</small></div></div><div class="hint">⚠️ بياناتك محفوظة في هذا الهاتف فقط. خذ «نسخة احتياطية» من القائمة ⋮ بين وقت وآخر، حتى لا تضيع إن تغيّر الهاتف.</div><button class="pri wide" id="w_go">'+(again?'حسناً':'ابدأ الآن')+'</button></div>',()=>ls.s('dn_wl','1'));
- $('#w_go',el).onclick=close}
+ const{el,close}=modal('<div class="wl"><img class="lg big" src="'+ICON+'" alt=""><h2>دفتر الواجب</h2><p class="wl1">سجّل نقوط أعراسك وفواتحك ومناسباتك، واعرف بضغطة ماذا تردّ لكل شخص.</p><div class="wl2"><div>💍 سجّل من دفع في عرسك أو فاتحتك بالاسم والمبلغ</div><div>⚖️ اعرف ماذا تردّ لكل شخص في مناسبته</div><div>📄 كشف PDF مرتّب، وشكر بالواتساب بضغطة</div><div>🔒 بياناتك في هاتفك فقط، بلا حساب ولا تسجيل</div></div><div class="price"><div><b>مجاناً</b><small>أول '+CFG.FREE+' أسماء</small></div><div class="hl"><b>'+fmt(CFG.NEW)+' د.ع</b><small>سنة كاملة بلا حدود</small></div><div><b>'+fmt(CFG.RENEW)+' د.ع</b><small>التجديد السنوي</small></div></div><div class="hint">⚠️ بياناتك محفوظة في هذا الهاتف فقط. خذ «نسخة احتياطية» من القائمة ⋮ بين وقت وآخر، حتى لا تضيع إن تغيّر الهاتف.</div><button class="pri wide" id="w_go">'+(again?'حسناً':'ابدأ الآن')+'</button>'+(again?'':'<button class="gh wide" id="w_rs">📥 عندك نسخة سابقة؟ استرجعها</button>')+'</div>',()=>ls.s('dn_wl','1'));
+ $('#w_go',el).onclick=close;if($('#w_rs',el))$('#w_rs',el).onclick=()=>{close();restore()}}
 
 /* ====== القائمة ====== */
 function menu(){
  const L=lic(),pin=!!ls.g('dn_pin'),dk=ls.g('dn_th')==='dark';
- const{el,close}=modal('<h3>القائمة</h3><button class="mi" data-m="act">🔑 الاشتراك<small>'+(L.st==='active'?'فعّال حتى '+fmtDate(dayISO(L.exp)):L.st==='expired'?'منتهٍ — جدّد بـ '+fmt(CFG.RENEW)+' د.ع':'النسخة المجانية: '+names().size+' / '+CFG.FREE+' أسماء')+'</small></button><button class="mi" data-m="bk">💾 حفظ نسخة احتياطية<small>ملف يحوي كل بياناتك. خذه بين وقت وآخر.</small></button><button class="mi" data-m="rs">📥 استرجاع نسخة<small>من ملف حفظته سابقاً، بدمج أو استبدال.</small></button><button class="mi" data-m="yr">📆 ملخص السنة<small>ما استلمتَه وما دفعتَه في سنة محددة.</small></button><button class="mi" data-m="csv">📊 تصدير كل البيانات (CSV)<small>يُفتح في Excel.</small></button><button class="mi" data-m="th">'+(dk?'☀️ الوضع النهاري':'🌙 الوضع الليلي')+'</button><button class="mi" data-m="pin">🔒 قفل برقم سري<small>'+(pin?'مفعّل':'غير مفعّل')+'</small></button><button class="mi" data-m="ab">ℹ️ عن التطبيق<small>المزايا والأسعار وأين تُحفظ بياناتك.</small></button>');
+ const{el,close}=modal('<h3>القائمة</h3><button class="mi" data-m="act">🔑 الاشتراك<small>'+(L.st==='active'?'فعّال حتى '+fmtDate(dayISO(L.exp)):L.st==='expired'?'منتهٍ — جدّد بـ '+fmt(CFG.RENEW)+' د.ع':'النسخة المجانية: '+names().size+' / '+CFG.FREE+' أسماء')+'</small></button><button class="mi" data-m="bk">💾 حفظ نسخة احتياطية<small>في Google Drive أو الهاتف، حتى لا تضيع بياناتك.</small></button><button class="mi" data-m="rs">📥 استرجاع نسخة<small>من ملف حفظته سابقاً، بدمج أو استبدال.</small></button><button class="mi" data-m="yr">📆 ملخص السنة<small>ما استلمتَه وما دفعتَه في سنة محددة.</small></button><button class="mi" data-m="csv">📊 تصدير كل البيانات (CSV)<small>يُفتح في Excel.</small></button><button class="mi" data-m="th">'+(dk?'☀️ الوضع النهاري':'🌙 الوضع الليلي')+'</button><button class="mi" data-m="pin">🔒 قفل برقم سري<small>'+(pin?'مفعّل':'غير مفعّل')+'</small></button><button class="mi" data-m="ab">ℹ️ عن التطبيق<small>المزايا والأسعار وأين تُحفظ بياناتك.</small></button>');
  el.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;close();if(m==='bk')doBackup();else if(m==='rs')restore();else if(m==='csv')csvAll();else if(m==='yr')yearModal();else if(m==='th'){ls.s('dn_th',dk?'light':'dark');applyTheme()}else if(m==='pin')pinModal();else if(m==='act')actModal(false);else if(m==='ab')welcome(true)}}
 $('#main').addEventListener('click',e=>{const a=e.target.closest('[data-a=chk]');if(a)pollPay(false)});
 
