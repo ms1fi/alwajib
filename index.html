@@ -30,6 +30,8 @@ h2{font-size:22px;font-weight:900;margin:28px 4px 12px}
 .app div span{font-size:15px;color:#16241f;display:block}
 .app .pr{margin-top:4px;color:#0f4c3a;font-size:15px}
 .list{display:grid;gap:12px}
+.appc{background:#fff;border:2px solid #e2dccb;border-radius:18px;overflow:hidden}.appc .app{border:0;border-radius:0}
+.dl{display:flex;gap:8px;padding:0 14px 14px}.dl a{flex:1;text-align:center;text-decoration:none;border-radius:12px;padding:10px 6px;font-size:15px;font-weight:900}.dl .and{background:#0f4c3a;color:#fff}.dl .ios{background:#e8f0eb;color:#0f4c3a}
 .lead{margin:-4px 4px 10px;color:#16241f}
 .tile{width:64px;height:64px;border-radius:16px;background:#e8f0eb;display:flex;align-items:center;justify-content:center;font-size:34px;font-style:normal;flex:none}
 .app .go{margin-inline-start:auto;background:#0f4c3a;color:#fff;border-radius:12px;padding:8px 14px;white-space:nowrap;font-size:15px;font-weight:900}
@@ -55,11 +57,14 @@ footer{text-align:center;margin-top:16px;font-size:14px;color:#16241f}
  <h2>تطبيقاتنا</h2>
  <p class="lead">اضغط «افتح» على التطبيق اللي تريده.</p>
  <div class="list">
+ <div class="appc">
  <a class="app" href="alwajib/">
   <img src="alwajib/icon-192.png" alt="دفتر الواجب">
-  <div><b>دفتر الواجب</b><span>سجّل نقوط الأعراس والفواتح، واعرف ماذا تردّ لكل شخص.</span><span class="pr">تجربة كاملة مجاناً ٣ أيام.</span></div>
+  <div><b>دفتر الواجب</b><span>سجّل نقوط الأعراس والفواتح والمناسبات، واعرف كم تردّ لكل شخص.</span><span class="pr">تجربة كاملة مجاناً ٣ أيام.</span></div>
   <span class="go">افتح</span>
  </a>
+ <div class="dl"><a class="and" href="/alwajib/alwajib.apk" download="alwajib.apk">⬇️ تطبيق الأندرويد</a><a class="ios" href="/alwajib/#install">🍎 تثبيت على الآيفون</a></div>
+ </div>
  <a class="app" href="https://teacher.naqradigital.com/">
   <img src="https://teacher.naqradigital.com/assets/icon-192.png" alt="الأستاذ الرقمي">
   <div><b>الأستاذ الرقمي</b><span>سجلات المدرسة وورقة الأسئلة وجدول الدروس للمدرّس العراقي.</span><span class="pr">مجاني.</span></div>
@@ -71,7 +76,8 @@ footer{text-align:center;margin-top:16px;font-size:14px;color:#16241f}
  <h2>ليش نقرة رقمية؟</h2>
  <ul>
   <li>🔒 بياناتك تبقى في هاتفك، بلا حساب ولا تسجيل.</li>
-  <li>📱 يشتغل من المتصفح ويتثبّت على الشاشة مثل أي تطبيق.</li>
+  <li>📱 تطبيق حقيقي للأندرويد، وعلى الآيفون يتثبّت على الشاشة ويفتح بشاشة كاملة.</li>
+  <li>✨ يتحدّث وحده: كل ميزة جديدة توصلك بدون ما تنزّل شي.</li>
   <li>💳 دفع إلكتروني آمن عن طريق بوابة Wayl، والتفعيل يصير وحده.</li>
   <li>💾 نسخة احتياطية سهلة لبياناتك واسترجاعها بأي وقت.</li>
  </ul>
@@ -85,12 +91,12 @@ footer{text-align:center;margin-top:16px;font-size:14px;color:#16241f}
 
  <nav class="f">
   <a href="./">الرئيسية</a>
-  <a href="privacy.html">الخصوصية</a>
-  <a href="terms.html">الشروط والاسترجاع</a>
-  <a href="contact.html">تواصل معنا</a>
+  <a href="/privacy">الخصوصية</a>
+  <a href="/terms">الشروط والاسترجاع</a>
+  <a href="/contact">تواصل معنا</a>
   <a href="https://www.facebook.com/naqradigital" rel="noopener">فيسبوك</a>
  </nav>
- <footer>© ٢٠٢٦ نقرة رقمية · naqradigital.com</footer>
+ <footer><img src="/alwajib/naqra-mark.png" alt="" style="width:26px;height:26px;border-radius:7px;vertical-align:middle;margin-left:6px">© ٢٠٢٦ نقرة رقمية. جميع الحقوق محفوظة<br>naqradigital.com</footer>
 </div>
 </body>
 </html>
