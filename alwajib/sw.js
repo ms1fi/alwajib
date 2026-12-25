@@ -1,5 +1,5 @@
 // الواجب — نقرة رقمية. التطبيق يُحدَّث وحده: الصفحة تُجلب من الإنترنت أولاً، وبدون إنترنت تُفتح المحفوظة.
-const V='wajib-v9',SHELL=['./','index.html','app.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png','favicon.png','naqra-mark.png','qr.js'];
+const V='wajib-v10',SHELL=['./','index.html','app.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png','favicon.png','naqra-mark.png','qr.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='wajib-id').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);
