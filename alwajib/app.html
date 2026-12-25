@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://fotpnkjjxiexqvntiups.supabase.co; font-src 'self' data:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="canonical" href="https://naqradigital.com/alwajib/">
 <meta name="description" content="دفتر الواجب: سجّل نقوط أعراسك وفواتحك ومناسباتك، واعرف ماذا تردّ لكل شخص. من نقرة رقمية.">
@@ -332,15 +334,16 @@ let S;
 const fresh=()=>({v:4,events:[],given:[],phones:{},debts:[],upc:[],trash:[]});
 const KIND_IDS=['cash','gold','sheep','gift'];
 const num0=v=>{v=Number(v);return isFinite(v)&&v>0?v:0};
-function cleanEntry(x){return{id:x.id,name:String(x.name||''),amt:num0(x.amt),cur:x.cur==='USD'?'USD':'IQD',kind:KIND_IDS.includes(x.kind)?x.kind:'cash',gram:num0(x.gram),qty:x.kind==='sheep'?(num0(x.qty)||1):0,side:x.side==='w'?'w':'m',grp:String(x.grp||'').slice(0,60),note:String(x.note||''),by:String(x.by||'').slice(0,40),thanked:!!x.thanked,returned:!!x.returned,ph:!!x.ph,ts:x.ts||0}}
+const sid=v=>{v=String(v==null?'':v);return/^[A-Za-z0-9_\-]{1,40}$/.test(v)?v:uid()};
+function cleanEntry(x){return{id:sid(x.id),name:String(x.name||''),amt:num0(x.amt),cur:x.cur==='USD'?'USD':'IQD',kind:KIND_IDS.includes(x.kind)?x.kind:'cash',gram:num0(x.gram),qty:x.kind==='sheep'?(num0(x.qty)||1):0,side:x.side==='w'?'w':'m',grp:String(x.grp||'').slice(0,60),note:String(x.note||''),by:String(x.by||'').slice(0,40),thanked:!!x.thanked,returned:!!x.returned,ph:!!x.ph,ts:x.ts||0}}
 function clean(d){
  if(!d||typeof d!=='object')return fresh();
- d.events=(Array.isArray(d.events)?d.events:[]).filter(e=>e&&e.id).map(e=>({id:e.id,name:String(e.name||''),type:typeOf(e.type)[0],date:e.date||'',cur:e.cur==='USD'?'USD':'IQD',tpl:e.tpl||'',closed:!!e.closed,helper:!!e.helper,by:String(e.by||''),joined:e.joined||0,archived:!!e.archived,demo:!!e.demo,entries:(Array.isArray(e.entries)?e.entries:[]).filter(x=>x&&x.id).map(cleanEntry)}));
- d.given=(Array.isArray(d.given)?d.given:[]).filter(x=>x&&x.id).map(x=>({id:x.id,name:String(x.name||''),occ:String(x.occ||''),date:x.date||'',amt:num0(x.amt),cur:x.cur==='USD'?'USD':'IQD',kind:KIND_IDS.includes(x.kind)?x.kind:'cash',gram:num0(x.gram),qty:x.kind==='sheep'?(num0(x.qty)||1):0,note:String(x.note||''),ts:x.ts||0,demo:!!x.demo}));
- d.debts=(Array.isArray(d.debts)?d.debts:[]).filter(x=>x&&x.id).map(x=>({id:x.id,name:String(x.name||''),dir:x.dir==='out'?'out':'in',amt:num0(x.amt),cur:x.cur==='USD'?'USD':'IQD',date:x.date||'',due:x.due||'',note:String(x.note||''),pays:(Array.isArray(x.pays)?x.pays:[]).filter(p=>p&&p.id).map(p=>({id:p.id,amt:num0(p.amt),date:p.date||''})),ts:x.ts||0,demo:!!x.demo}));
- d.upc=(Array.isArray(d.upc)?d.upc:[]).filter(x=>x&&x.id).map(x=>({id:x.id,name:String(x.name||''),occ:String(x.occ||''),date:x.date||'',note:String(x.note||''),rem:!!x.rem,demo:!!x.demo}));
- d.trash=(Array.isArray(d.trash)?d.trash:[]).filter(x=>x&&x.id&&x.t&&x.item);
- d.phones=d.phones&&typeof d.phones==='object'?d.phones:{};d.v=4;return d}
+ d.events=(Array.isArray(d.events)?d.events:[]).filter(e=>e&&e.id).map(e=>({id:sid(e.id),name:String(e.name||''),type:typeOf(e.type)[0],date:e.date||'',cur:e.cur==='USD'?'USD':'IQD',tpl:e.tpl||'',closed:!!e.closed,helper:!!e.helper,by:String(e.by||''),joined:e.joined||0,archived:!!e.archived,demo:!!e.demo,entries:(Array.isArray(e.entries)?e.entries:[]).filter(x=>x&&x.id).map(cleanEntry)}));
+ d.given=(Array.isArray(d.given)?d.given:[]).filter(x=>x&&x.id).map(x=>({id:sid(x.id),name:String(x.name||''),occ:String(x.occ||''),date:x.date||'',amt:num0(x.amt),cur:x.cur==='USD'?'USD':'IQD',kind:KIND_IDS.includes(x.kind)?x.kind:'cash',gram:num0(x.gram),qty:x.kind==='sheep'?(num0(x.qty)||1):0,note:String(x.note||''),ts:x.ts||0,demo:!!x.demo}));
+ d.debts=(Array.isArray(d.debts)?d.debts:[]).filter(x=>x&&x.id).map(x=>({id:sid(x.id),name:String(x.name||''),dir:x.dir==='out'?'out':'in',amt:num0(x.amt),cur:x.cur==='USD'?'USD':'IQD',date:x.date||'',due:x.due||'',note:String(x.note||''),pays:(Array.isArray(x.pays)?x.pays:[]).filter(p=>p&&p.id).map(p=>({id:sid(p.id),amt:num0(p.amt),date:p.date||''})),ts:x.ts||0,demo:!!x.demo}));
+ d.upc=(Array.isArray(d.upc)?d.upc:[]).filter(x=>x&&x.id).map(x=>({id:sid(x.id),name:String(x.name||''),occ:String(x.occ||''),date:x.date||'',note:String(x.note||''),rem:!!x.rem,demo:!!x.demo}));
+ d.trash=(Array.isArray(d.trash)?d.trash:[]).filter(x=>x&&x.id&&x.t&&x.item&&['entry','event','given','debt','upc','all'].includes(x.t)).map(x=>Object.assign(x,{id:sid(x.id),ev:x.ev?sid(x.ev):x.ev}));
+ d.phones=d.phones&&typeof d.phones==='object'?Object.fromEntries(Object.entries(d.phones).filter(e=>/^\d{9,15}$/.test(String(e[1])))):{};d.v=4;return d}
 function load(){try{S=clean(JSON.parse(ls.g('dn_data')))}catch(e){S=fresh()}}
 function save(){if(!ls.s('dn_data',JSON.stringify(S)))toast('تعذّر الحفظ الدائم — خذ نسخة احتياطية الآن')}
 if(!ls.g('dn_first'))ls.s('dn_first',String(Date.now()));
@@ -722,7 +725,7 @@ function helperSend(ev){
  const link=SITE+'#m='+b64uE(JSON.stringify({v:1,e:ev.id,n:ev.name,by:ev.by,x}));
  shareText('أسماء نقوط «'+ev.name+'» من '+(ev.by||'المساعد')+' ('+ar(ev.entries.length)+' اسم) 📝\nافتحها من هاتف صاحب المناسبة، أو انسخ الرسالة والصقها في «📥 استلام أسماء من الأهل»:\n'+link)}
 function recvMerge(p){
- let d;try{d=JSON.parse(b64uD(p));if(!d||!Array.isArray(d.x)||!d.e)throw 0}catch(e){return toast('الرابط ناقص أو غير صالح')}
+ let d;try{d=JSON.parse(b64uD(p));if(!d||!Array.isArray(d.x)||!/^[A-Za-z0-9_\-]{1,40}$/.test(String(d.e)))throw 0}catch(e){return toast('الرابط ناقص أو غير صالح')}
  let ev=S.events.find(z=>z.id===d.e);
  const go=async()=>{
   if(!ev||ev.helper){
@@ -738,7 +741,7 @@ function recvMerge(p){
  go()}
 /* المساعد يفتح رابط الانضمام */
 function joinFrom(p){
- let d;try{d=JSON.parse(b64uD(p));if(!d||!d.e)throw 0}catch(e){return toast('رابط الانضمام غير صالح')}
+ let d;try{d=JSON.parse(b64uD(p));if(!d||!/^[A-Za-z0-9_\-]{1,40}$/.test(String(d.e)))throw 0}catch(e){return toast('رابط الانضمام غير صالح')}
  const ex=S.events.find(z=>z.id===d.e);
  if(ex&&!ex.helper){openEv(ex.id);return toast('هذه مناسبتك أنت ✓')}
  if(ex&&ex.helper){openEv(ex.id);return}
@@ -1039,8 +1042,10 @@ function lockUI(){
  if($('#lock')||!ls.g('dn_pin'))return;
  const d=document.createElement('div');d.id='lock';d.innerHTML='<img class="lg big" src="'+ICON+'" alt=""><h2>الواجب</h2><p>أدخل الرقم السري</p><input id="lk" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><button id="lf">نسيت الرقم؟</button>';
  document.body.appendChild(d);const i=$('#lk',d);setTimeout(()=>i.focus(),50);
- i.oninput=()=>{i.value=digits(i.value).replace(/\D/g,'');if(i.value.length===4){if(pinH(i.value)===ls.g('dn_pin')){d.remove()}else{i.classList.add('shake');i.value='';setTimeout(()=>i.classList.remove('shake'),350)}}};
- $('#lf',d).onclick=async()=>{const k=await ask('لا يمكن استرجاع الرقم. يمكنك <b>مسح كل البيانات</b> والبدء من جديد (استرجع نسخة احتياطية بعدها إن كانت لديك).',[['w','امسح كل شيء','dg'],['c','إلغاء','gh']]);if(k==='w'){S=fresh();save();ls.d('dn_pin');d.remove();render();toast('تم المسح')}}}
+ const wait=()=>Math.max(0,(parseInt(ls.g('dn_pinw')||'0',10)||0)-Date.now()),msg=$('p',d);
+ const tick=()=>{const w=wait();i.disabled=w>0;msg.textContent=w>0?'محاولات خاطئة كثيرة. انتظر '+ar(Math.ceil(w/1000))+' ثانية':'أدخل الرقم السري';if(w>0)setTimeout(tick,1000);else i.focus()};tick();
+ i.oninput=()=>{i.value=digits(i.value).replace(/\D/g,'');if(i.value.length===4){if(wait()>0){i.value='';return}if(pinH(i.value)===ls.g('dn_pin')){ls.d('dn_pinf');ls.d('dn_pinw');d.remove()}else{const f=(parseInt(ls.g('dn_pinf')||'0',10)||0)+1;ls.s('dn_pinf',String(f));if(f>=3)ls.s('dn_pinw',String(Date.now()+Math.min(30*Math.pow(2,f-3),3600)*1000));i.classList.add('shake');i.value='';setTimeout(()=>i.classList.remove('shake'),350);tick()}}};
+ $('#lf',d).onclick=async()=>{const k=await ask('لا يمكن استرجاع الرقم. يمكنك <b>مسح كل البيانات</b> والبدء من جديد (استرجع نسخة احتياطية بعدها إن كانت لديك).',[['w','امسح كل شيء','dg'],['c','إلغاء','gh']]);if(k==='w'){S.upc.forEach(remOff);S=fresh();save();ls.d('dn_pin');ls.d('dn_pinf');ls.d('dn_pinw');PDB('readwrite',st=>st.clear());d.remove();render();toast('تم المسح')}}}
 let hid=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else{if(hid&&Date.now()-hid>12e4)lockUI();pollPay(true)}});
 function pinModal(){
@@ -1595,7 +1600,7 @@ new MutationObserver(ms=>{ms.forEach(m=>{if(m.type==='characterData'){const p=m.
 /* ====== التحديث التلقائي ======
    التطبيق (أندرويد وآيفون) يقرأ دائماً أحدث نسخة من الموقع، وبياناتك تبقى في هاتفك.
    هنا نعلم المستخدم بالتحديث، ونفحص كل فترة إن نزلت نسخة أحدث وهو فاتح التطبيق. */
-const VERN=2.12;
+const VERN=2.13;
 function verBanner(){return window.__upd?'<div class="banner"><span>✨ نسخة جديدة من «الواجب» جاهزة'+(window.__upd.note?': '+esc(window.__upd.note):'')+'</span><button class="pri" data-a="upd">حدّث الآن</button></div>':window.__apk?'<div class="banner"><span>📲 نسخة أحدث من تطبيق الأندرويد متوفرة.</span><button class="pri" data-a="apk">تنزيل</button></div>':''}
 let lastChk=0;
 function checkUpdate(){
