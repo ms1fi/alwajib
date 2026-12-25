@@ -61,7 +61,7 @@ details summary{font-size:14px}
 body.qmo #dock,body.qmo #selb{display:none}
 .phv{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:12px;background:#000;margin:6px 0}
 .row.pst{opacity:.75}.mh{font-size:13.5px;color:var(--g);margin:12px 4px 6px;border-bottom:1.5px solid var(--ln);padding-bottom:3px}
-.ap{font-size:14px;color:var(--g);margin:-4px 2px 6px;min-height:18px}
+.fbb{margin-top:8px;font-size:14.5px;line-height:1.6}.ap{font-size:14px;color:var(--g);margin:-4px 2px 6px;min-height:18px}
 .lg{width:34px;height:34px;border-radius:9px;flex:none}.lg.big{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{overscroll-behavior:none;margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",system-ui,Arial,sans-serif;font-size:16.5px;line-height:1.6;font-weight:700}
@@ -1236,6 +1236,9 @@ function rateModal(){
 /* ====== ٢٫١: الرئيسية والشرح والمثال والمحذوفات والأرشيف ====== */
 const SUBS={debt:'🤝 الديون',upc:'📅 مناسبات الناس',trash:'🗂 المحذوفات'};
 const gl=t=>'<div class="gl">👈 '+t+'</div>';
+const FBP='https://www.facebook.com/naqradigital';
+const fbBtn=()=>'<button class="wide fbb" data-fb="1">💬 اقتراحاتكم وإضافاتكم نستقبلها عبر مراسلة صفحتنا «نقرة رقمية»</button>';
+document.addEventListener('click',e=>{if(e.target.closest('[data-fb]'))openExt(FBP)});
 const isoOf=ts=>new Date(ts-new Date(ts).getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const isoAdd=n=>isoOf(Date.now()+n*864e5);
 function cashTot(list){const t={};list.forEach(x=>{if(x.kind==='cash'&&x.amt)t[x.cur]=(t[x.cur]||0)+x.amt});return t}
@@ -1366,7 +1369,7 @@ const HELP={
  upc:['مناسبات الناس',['سجّل عرس أو فاتحة أحد راح تحضرها.','اضغط 🔔 حتى يذكّرك التطبيق قبلها بيوم، ويكلك شكد تردّله.'],'عرس ابن أحمد يوم الجمعة ← يذكّرك الخميس بالمسا'],
  trash:['الأرشيف والمحذوفات',['المناسبات المؤرشفة: مخفية بس محسوبة بالحساب.','المحذوفات: كل شي حذفته، ترجعه بلمسة «رجّع».','«فرّغ المحذوفات» يمسحها نهائياً بلا رجعة.'],'']};
 function help(){const k=V.ev?'event':V.tab,H=HELP[k]||HELP.home;
- const{el,close}=modal('<h3>❓ '+H[0]+'</h3><div class="hl2">'+H[1].map(t=>'<div>'+esc(t)+'</div>').join('')+'</div>'+(H[2]?'<div class="ex"><small>مثال</small>'+esc(H[2]).replace(/\n/g,'<br>')+'</div>':'')+'<div class="bt"><button class="pri" id="h_ok">فهمت 👍</button><button class="gh" id="h_t">🔁 الشرح من البداية</button></div>'+(hasDemo()||S.events.length?'':'<button class="wide" id="h_d" style="margin-top:8px">🧪 جرّب بمثال</button>'));
+ const{el,close}=modal('<h3>❓ '+H[0]+'</h3><div class="hl2">'+H[1].map(t=>'<div>'+esc(t)+'</div>').join('')+'</div>'+(H[2]?'<div class="ex"><small>مثال</small>'+esc(H[2]).replace(/\n/g,'<br>')+'</div>':'')+'<div class="bt"><button class="pri" id="h_ok">فهمت 👍</button><button class="gh" id="h_t">🔁 الشرح من البداية</button></div>'+fbBtn()+(hasDemo()||S.events.length?'':'<button class="wide" id="h_d" style="margin-top:8px">🧪 جرّب بمثال</button>'));
  $('#h_ok',el).onclick=close;$('#h_t',el).onclick=()=>{close();tour()};if($('#h_d',el))$('#h_d',el).onclick=()=>{close();loadDemo()}}
 $('#hp').onclick=help;
 
@@ -1555,7 +1558,7 @@ $('#hy').onclick=()=>{ls.s('dn_hide',ls.g('dn_hide')==='1'?'0':'1');applyTheme()
 /* ====== الترحيب ====== */
 function welcome(again){
  const L=lic();
- const{el,close}=modal('<div class="wl"><img class="lg big" src="'+ICON+'" alt=""><h2>دفتر الواجب</h2><p class="wl1">سجّل نقوط أعراسك وفواتحك ومناسباتك، واعرف بضغطة ماذا تردّ لكل شخص.</p><div class="wl2"><div>💍 سجّل من دفع في عرسك أو فاتحتك بالاسم والمبلغ</div><div>⚖️ اعرف ماذا تردّ لكل شخص في مناسبته</div><div>📄 كشف PDF مرتّب، وشكر بالواتساب بضغطة</div><div>🔒 بياناتك في هاتفك فقط، بلا حساب ولا تسجيل</div></div><div class="price"><div><b>'+CFG.TRIAL+' أيام</b><small>تجربة كاملة مجاناً</small></div><div class="hl"><b>'+fmt(CFG.NEW)+' د.ع</b><small>سنة كاملة بلا حدود</small></div><div><b>'+fmt(CFG.RENEW)+' د.ع</b><small>التجديد السنوي</small></div></div><div class="hint">⚠️ بياناتك محفوظة في هذا الهاتف فقط. خذ «نسخة احتياطية» من القائمة ⋮ بين وقت وآخر، حتى لا تضيع إن تغيّر الهاتف.</div><button class="pri wide" id="w_go">'+(again?'حسناً':'ابدأ الآن')+'</button>'+(canInstall()?'<button class="wide" id="w_in">📲 ثبّت التطبيق على هاتفك</button>':'')+(again?'':'<button class="gh wide" id="w_rs">📥 عندك نسخة سابقة؟ استرجعها</button>')+(again?'<div class="cr2"><div class="nq"><img src="naqra-mark.png" alt=""><span>من <b>نقرة رقمية</b></span></div><div>© ٢٠٢٦ نقرة رقمية. جميع الحقوق محفوظة.</div><div>التطبيق وتصميمه وفكرته ملك نقرة رقمية، ويُمنع نسخه أو بيعه.</div><div>الإصدار '+APPV+'، <a href="/terms">الشروط</a>، <a href="/privacy">الخصوصية</a></div></div>':'')+'</div>',()=>ls.s('dn_wl','1'));
+ const{el,close}=modal('<div class="wl"><img class="lg big" src="'+ICON+'" alt=""><h2>دفتر الواجب</h2><p class="wl1">سجّل نقوط أعراسك وفواتحك ومناسباتك، واعرف بضغطة ماذا تردّ لكل شخص.</p><div class="wl2"><div>💍 سجّل من دفع في عرسك أو فاتحتك بالاسم والمبلغ</div><div>⚖️ اعرف ماذا تردّ لكل شخص في مناسبته</div><div>📄 كشف PDF مرتّب، وشكر بالواتساب بضغطة</div><div>🔒 بياناتك في هاتفك فقط، بلا حساب ولا تسجيل</div></div><div class="price"><div><b>'+CFG.TRIAL+' أيام</b><small>تجربة كاملة مجاناً</small></div><div class="hl"><b>'+fmt(CFG.NEW)+' د.ع</b><small>سنة كاملة بلا حدود</small></div><div><b>'+fmt(CFG.RENEW)+' د.ع</b><small>التجديد السنوي</small></div></div><div class="hint">⚠️ بياناتك محفوظة في هذا الهاتف فقط. خذ «نسخة احتياطية» من القائمة ⋮ بين وقت وآخر، حتى لا تضيع إن تغيّر الهاتف.</div><button class="pri wide" id="w_go">'+(again?'حسناً':'ابدأ الآن')+'</button>'+(canInstall()?'<button class="wide" id="w_in">📲 ثبّت التطبيق على هاتفك</button>':'')+(again?'':'<button class="gh wide" id="w_rs">📥 عندك نسخة سابقة؟ استرجعها</button>')+(again?'<div class="cr2"><div class="nq"><img src="naqra-mark.png" alt=""><span>من <b>نقرة رقمية</b></span></div><div>© ٢٠٢٦ نقرة رقمية. جميع الحقوق محفوظة.</div><div>التطبيق وتصميمه وفكرته ملك نقرة رقمية، ويُمنع نسخه أو بيعه.</div><div><a data-fb="1" style="cursor:pointer;text-decoration:underline">💬 اقتراحاتكم وإضافاتكم: راسلوا صفحتنا «نقرة رقمية»</a></div><div>الإصدار '+APPV+'، <a href="/terms">الشروط</a>، <a href="/privacy">الخصوصية</a></div></div>':'')+'</div>',()=>ls.s('dn_wl','1'));
  $('#w_go',el).onclick=close;if($('#w_in',el))$('#w_in',el).onclick=()=>{close();installModal()};if($('#w_rs',el))$('#w_rs',el).onclick=()=>{close();restore()}}
 
 /* ====== القائمة ====== */
@@ -1565,8 +1568,8 @@ function menu(){
  const{el,close}=modal('<h3>القائمة</h3>'+mi('act','🔑 الاشتراك',(L.st==='active'?'فعّال حتى '+fmtDate(dayISO(L.exp)):L.st==='expired'?'منتهٍ — جدّد بـ '+fmt(CFG.RENEW)+' د.ع':(trial().st==='on'?'تجربة مجانية: باقي '+leftTxt(trial().left):trial().st==='none'?'التجربة المجانية لم تبدأ بعد':'انتهت التجربة — اشترك بـ '+fmt(CFG.NEW)+' د.ع')))+
  '<div class="mh">💾 بياناتي</div>'+mi('bk','💾 نسخة احتياطية','احفظها على Google Drive حتى ما تضيع.')+mi('mv','📲 نقل لموبايل جديد','بياناتك واشتراكك سوا، بخطوتين.')+mi('rs','📥 استرجاع نسخة','من ملف حفظته قبل.')+mi('csv','📊 تصدير Excel','كل المناسبات والحساب بملف واحد.')+mi('yr','📆 ملخص السنة','شكد استلمت وشكد دفعت والفرق.')+mi('tr','🗂 الأرشيف والمحذوفات','رجّع أي شي حذفته.')+mi('da','🗑 حذف كل البيانات','تروح للمحذوفات وتگدر ترجعها.','dg')+
  '<div class="mh">⚙️ الإعدادات</div>'+mi('hd',hd?'👁 إظهار المبالغ':'🙈 إخفاء المبالغ','حتى محد يشوفها لو أحد جنبك.')+mi('th',dk?'☀️ الوضع النهاري':'🌙 الوضع الليلي','')+mi('rate','💵 سعر الدولار',fmt(rate())+' دينار لكل دولار.')+mi('pin','🔒 قفل برقم سري',pin?'مفعّل':'غير مفعّل')+
- '<div class="mh">❓ المساعدة</div>'+mi('tu','🔁 شرح التطبيق من البداية','')+(hasDemo()?mi('dx','🧪 امسح المثال',''):mi('dm','🧪 جرّب بمثال','عرس تجريبي تتعلم عليه، وتمسحه بلمسة.'))+(canInstall()?mi('in','📲 تثبيت التطبيق','يفتح بشاشة كاملة مثل أي تطبيق.'):'')+mi('ab','ℹ️ عن التطبيق','المزايا والأسعار والحقوق.'));
- el.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;close();if(m==='bk')doBackup();else if(m==='rs')restore();else if(m==='csv')xlsxAll();else if(m==='yr')yearModal();else if(m==='th'){ls.s('dn_th',dk?'light':'dark');applyTheme()}else if(m==='pin')pinModal();else if(m==='act')actModal(false);else if(m==='ab')welcome(true);else if(m==='rate')rateModal();else if(m==='in')installModal();else if(m==='mv')moveModal();else if(m==='tr')setTab('trash');else if(m==='da')delAll();else if(m==='hd')$('#hy').click();else if(m==='tu')tour();else if(m==='dm')loadDemo();else if(m==='dx')clearDemo()}}
+ '<div class="mh">❓ المساعدة</div>'+mi('tu','🔁 شرح التطبيق من البداية','')+(hasDemo()?mi('dx','🧪 امسح المثال',''):mi('dm','🧪 جرّب بمثال','عرس تجريبي تتعلم عليه، وتمسحه بلمسة.'))+(canInstall()?mi('in','📲 تثبيت التطبيق','يفتح بشاشة كاملة مثل أي تطبيق.'):'')+mi('fb','💬 اقتراحاتكم وإضافاتكم','راسلنا على صفحتنا «نقرة رقمية» بفيسبوك.')+mi('ab','ℹ️ عن التطبيق','المزايا والأسعار والحقوق.'));
+ el.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;close();if(m==='bk')doBackup();else if(m==='rs')restore();else if(m==='csv')xlsxAll();else if(m==='yr')yearModal();else if(m==='th'){ls.s('dn_th',dk?'light':'dark');applyTheme()}else if(m==='pin')pinModal();else if(m==='act')actModal(false);else if(m==='ab')welcome(true);else if(m==='rate')rateModal();else if(m==='in')installModal();else if(m==='mv')moveModal();else if(m==='tr')setTab('trash');else if(m==='da')delAll();else if(m==='hd')$('#hy').click();else if(m==='tu')tour();else if(m==='dm')loadDemo();else if(m==='dx')clearDemo();else if(m==='fb')openExt(FBP)}}
 $('#main').addEventListener('click',e=>{const a=e.target.closest('[data-a=chk]');if(a)pollPay(false)});
 
 /* ====== الأرقام العربية ====== */
@@ -1579,7 +1582,7 @@ new MutationObserver(ms=>{ms.forEach(m=>{if(m.type==='characterData'){const p=m.
 /* ====== التحديث التلقائي ======
    التطبيق (أندرويد وآيفون) يقرأ دائماً أحدث نسخة من الموقع، وبياناتك تبقى في هاتفك.
    هنا نعلم المستخدم بالتحديث، ونفحص كل فترة إن نزلت نسخة أحدث وهو فاتح التطبيق. */
-const VERN=2.1;
+const VERN=2.11;
 function verBanner(){return window.__upd?'<div class="banner"><span>✨ نسخة جديدة من «الواجب» جاهزة'+(window.__upd.note?': '+esc(window.__upd.note):'')+'</span><button class="pri" data-a="upd">حدّث الآن</button></div>':window.__apk?'<div class="banner"><span>📲 نسخة أحدث من تطبيق الأندرويد متوفرة.</span><button class="pri" data-a="apk">تنزيل</button></div>':''}
 let lastChk=0;
 function checkUpdate(){
