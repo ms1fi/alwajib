@@ -61,7 +61,8 @@ details summary{font-size:14px}
 body.qmo #dock,body.qmo #selb{display:none}
 .phv{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:12px;background:#000;margin:6px 0}
 .row.pst{opacity:.75}.mh{font-size:13.5px;color:var(--g);margin:12px 4px 6px;border-bottom:1.5px solid var(--ln);padding-bottom:3px}
-.fbb{margin-top:8px;font-size:14.5px;line-height:1.6}.ap{font-size:14px;color:var(--g);margin:-4px 2px 6px;min-height:18px}
+.lockc{display:flex;flex-direction:column;gap:6px;background:#fbe9e7;border:2px solid #b3382c;border-radius:14px;padding:12px;margin:0 0 12px;text-align:center}.lockc b{font-size:17px;color:#8c2016}.lockc span{font-size:14.5px;color:#3d2a2e}.lockc button{font-size:16px}[data-th=dark] .lockc{background:#3a1f1b;border-color:#ff8f80}[data-th=dark] .lockc b{color:#ff8f80}[data-th=dark] .lockc span{color:#f3e9eb}
+.shr2{background:var(--cd);border:1.5px solid var(--au);border-radius:14px;padding:10px;margin:10px 0;text-align:center}.shr2 b{display:block;margin:0 0 8px;color:var(--g);font-size:15px}.shr2 button{font-size:14.5px;padding:11px 6px}.ap{font-size:14px;color:var(--g);margin:-4px 2px 6px;min-height:18px}
 .lg{width:34px;height:34px;border-radius:9px;flex:none}.lg.big{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{overscroll-behavior:none;margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",system-ui,Arial,sans-serif;font-size:16.5px;line-height:1.6;font-weight:700}
@@ -192,7 +193,7 @@ a.btn{display:flex;align-items:center;justify-content:center;gap:8px;text-decora
 /* العنوان الظاهر يبقى قصيراً: naqradigital.com/alwajib */
 try{if(/\/app\.html$/.test(location.pathname)&&!window.AndroidApp)history.replaceState(history.state,'',location.pathname.replace(/app\.html$/,'')+location.search+location.hash)}catch(e){}
 /* ====== الإعدادات ====== */
-const CFG={API:'',APP:'alwajib',NEW:10000,RENEW:1000,TRIAL:3};
+const CFG={API:'',APP:'alwajib',NEW:10000,RENEW:1000,TRIAL:3,on:null};
 const APPV='٢٫١';
 const EPOCH=Date.UTC(2026,0,1);
 
@@ -296,7 +297,7 @@ const devReady=(async()=>{try{
  if(!ls.g('dn_trial')){const t=ck.g('dn_trial')||await KV.g('trial');if(t)ls.s('dn_trial',t)}
 }catch(e){}})();
 const dayNum=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5)};
-const today=()=>{const mx=parseInt(ls.g('dn_max')||'0',10),t=Math.max(dayNum(),mx||0);if(t>mx)ls.s('dn_max',String(t));return t};
+const today=()=>{const mx=Math.max(parseInt(ls.g('dn_max')||'0',10)||0,parseInt(ck.g('dn_max')||'0',10)||0),t=Math.max(dayNum(),mx);if(t>mx){ls.s('dn_max',String(t));ck.s('dn_max',String(t))}return t};
 const dayISO=n=>new Date(EPOCH+n*864e5).toISOString().slice(0,10);
 const fromB64=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 const PUBB=fromB64('M0pcYJ4iA_VeUVRix0B3c2TjBnYeoupJsSmVUKbIX5c');
@@ -312,11 +313,11 @@ function readT(s){s=String(s||'').trim();if(_tc[s]!==undefined)return _tc[s];let
  return _tc[s]=r}
 /* التجربة المجانية: وقتها من الخادم، وتُكشف إعادة الساعة للوراء */
 function trial(){const t=readT(ls.g('dn_trial')||ck.g('dn_trial'));if(!t||t.dev!==DEV)return{st:'none'};
- const n=Date.now()+(parseInt(ls.g('dn_toff')||'0',10)||0),mx=parseInt(ls.g('dn_tmax')||'0',10)||0;
- if(mx&&n<mx-6e5)return{st:'clock'};if(n>mx)ls.s('dn_tmax',String(n));
+ const off=parseInt(ls.g('dn_toff')||ck.g('dn_toff')||'0',10)||0,n=Date.now()+off,mx=Math.max(parseInt(ls.g('dn_tmax')||'0',10)||0,parseInt(ck.g('dn_tmax')||'0',10)||0,t.now||0);
+ if(n<mx-6e5)return{st:'clock'};if(n>mx+6e4){ls.s('dn_tmax',String(n));ck.s('dn_tmax',String(n))}
  const left=t.ends-Math.max(n,mx);return left>0?{st:'on',left,ends:t.ends}:{st:'ended'}}
 const leftTxt=ms=>{if(ms>=864e5){const d=Math.ceil(ms/864e5);return d===1?'يوم واحد':d===2?'يومان':d+' أيام'}const h=Math.max(1,Math.ceil(ms/36e5));return h===1?'ساعة':h===2?'ساعتان':h+' ساعات'};
-function lic(){const c=ls.g('dn_lic');if(!c)return{st:'free'};const r=readLic(c);if(!r||r.dev!==DEV)return{st:'free'};const left=r.exp-today();return{st:left>=0?'active':'expired',left,exp:r.exp,pid:r.pid}}
+function lic(){const c=ls.g('dn_lic');if(!c)return{st:'free'};const r=readLic(c);if(!r||r.dev!==DEV)return{st:'free'};const left=r.exp-Math.max(today(),r.iat||0);return{st:left>=0?'active':'expired',left,exp:r.exp,pid:r.pid}}
 function activate(s,quiet){
  const r=readLic(s);
  if(!r||r.dev!==DEV){if(!quiet)toast('هذا الترخيص غير صالح لهذا الجهاز');return false}
@@ -499,8 +500,8 @@ function bkBanner(){
  const base=parseInt(ls.g('dn_bk')||ls.g('dn_first')||'0',10),snz=parseInt(ls.g('dn_snz')||'0',10);
  if(Date.now()-base<30*864e5||Date.now()<snz)return'';
  return'<div class="banner"><span>💾 صار شهر بدون نسخة احتياطية. احفظها على Drive حتى ما تضيع بياناتك.</span><button class="pri" data-a="bkp">احفظ الآن</button><button class="gh" data-a="snz">لاحقاً</button></div>'}
-const banner=()=>verBanner()+demoBanner()+licBanner()+upcBanner()+bkBanner();
-const evBanner=()=>instBanner()+banner();
+const banner=nl=>(nl?'':lockHTML())+verBanner()+demoBanner()+licBanner()+upcBanner()+bkBanner();
+const evBanner=nl=>instBanner()+banner(nl);
 function rEvents(){
  const act=S.events.filter(e=>!e.archived),na=S.events.length-act.length;
  let h=evBanner()+gl('اضغط على المناسبة حتى تسجّل منو دفع، أو سوّ مناسبة جديدة.')+'<button class="pri wide big2" data-a="new">＋ مناسبة جديدة</button>';
@@ -534,7 +535,7 @@ function kindHint(k){return k==='gold'?'اكتب الاسم ثم <b>الغرام
 function rEvent(ev){
  const dc=ev.cur,kd=V.kind||'cash';
  $('#main').innerHTML=(ev.demo?demoBanner():'')+(ev.helper?'<div class="banner"><span>👥 تسجّل لصالح صاحب «'+esc(ev.name)+'». بعد كل مجموعة أسماء اضغط «أرسل لصاحب المناسبة».</span><button class="pri" data-a="hsend">📤 أرسل</button></div>':'')+'<div id="evsum">'+sumHTML(ev)+'</div>'+
- (ev.closed?'<div class="hint">🔒 هذه المناسبة مغلقة. افتحها من «⋯ المزيد» إن أردت إضافة أسماء.</div>':gl('اكتب الاسم وبعده المبلغ: <b>علي حسين ٥٠</b> يعني ٥٠ ألف. أسماء هواية؟ كل اسم بسطر.')+'<button class="wide" data-t="quick">⚡ وضع العرس: سجّل ورا بعض بسرعة</button><form id="qa" class="card" autocomplete="off"><div class="qrow"><textarea id="qn" rows="1" dir="rtl" placeholder="أحمد علي ٥٠" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" id="qmic" class="mic" aria-label="تسجيل بالصوت">🎤</button>'+(hasContacts()?'<button type="button" id="qct" class="mic" aria-label="من جهات الاتصال">📇</button>':'')+'</div><div id="qp" class="qp"></div><div class="qsel">'+chips('qs2',SIDES,V.side||'m')+chips('qc',CURS,V.cur||dc)+'</div><div class="chips q" id="qq"></div><details id="qd"'+(kd!=='cash'||V.grp?' open':'')+'><summary class="mu" style="cursor:pointer;margin:6px 0">＋ ذهب / ذبيحة / هدية، العشيرة، ملاحظة</summary>'+chips('qk',KINDS,kd)+'<div class="qp" id="qkh">'+kindHint(kd)+'</div><input id="qg" placeholder="العشيرة أو البيت (يبقى للأسماء التالية)" autocomplete="off" value="'+esc(V.grp||'')+'"><input id="qt" placeholder="ملاحظة (اختياري)" autocomplete="off" style="margin-top:8px"></details><button class="pri wide" style="margin:6px 0 0">حفظ ＋</button></form>')+
+ (!ev.helper&&!ev.closed&&locked()?lockHTML():ev.closed?'<div class="hint">🔒 هذه المناسبة مغلقة. افتحها من «⋯ المزيد» إن أردت إضافة أسماء.</div>':gl('اكتب الاسم وبعده المبلغ: <b>علي حسين ٥٠</b> يعني ٥٠ ألف. أسماء هواية؟ كل اسم بسطر.')+'<button class="wide" data-t="quick">⚡ وضع العرس: سجّل ورا بعض بسرعة</button><form id="qa" class="card" autocomplete="off"><div class="qrow"><textarea id="qn" rows="1" dir="rtl" placeholder="أحمد علي ٥٠" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" id="qmic" class="mic" aria-label="تسجيل بالصوت">🎤</button>'+(hasContacts()?'<button type="button" id="qct" class="mic" aria-label="من جهات الاتصال">📇</button>':'')+'</div><div id="qp" class="qp"></div><div class="qsel">'+chips('qs2',SIDES,V.side||'m')+chips('qc',CURS,V.cur||dc)+'</div><div class="chips q" id="qq"></div><details id="qd"'+(kd!=='cash'||V.grp?' open':'')+'><summary class="mu" style="cursor:pointer;margin:6px 0">＋ ذهب / ذبيحة / هدية، العشيرة، ملاحظة</summary>'+chips('qk',KINDS,kd)+'<div class="qp" id="qkh">'+kindHint(kd)+'</div><input id="qg" placeholder="العشيرة أو البيت (يبقى للأسماء التالية)" autocomplete="off" value="'+esc(V.grp||'')+'"><input id="qt" placeholder="ملاحظة (اختياري)" autocomplete="off" style="margin-top:8px"></details><button class="pri wide" style="margin:6px 0 0">حفظ ＋</button></form>')+
  '<div class="tools"><button data-t="pdf">📄 كشف PDF</button><button data-t="tpl">💬 الشكر</button>'+(ev.helper?'':'<button data-t="team">👥 مع الأهل</button>')+'<button data-t="more">⋯ المزيد</button></div>'+
  '<div class="tools"><input id="qs" type="search" placeholder="🔍 ابحث في الأسماء أو العشيرة" style="flex:1;min-width:140px;padding:9px 11px" autocomplete="off">'+(ev.closed||!ev.entries.length?'':'<button data-t="sel">☑️ تحديد</button>')+'</div><div class="tools" id="sdf"></div><div class="tools" id="srt"></div><div id="evlist"></div>';
  qq();
@@ -727,7 +728,9 @@ function recvMerge(p){
   if(!ev||ev.helper){
    const k=await ask('هذه الأسماء لمناسبة «'+esc(d.n||'')+'»، وهي غير موجودة على هذا الهاتف.'+(IOS&&!STANDALONE?'<br>إذا مثبّت «الواجب» على الشاشة الرئيسية، افتحه من هناك والصق الرسالة في «📥 استلام أسماء من الأهل».':''),[['c','إنشاء المناسبة هنا ودمجها','pri'],['n','إلغاء','gh']]);
    if(k!=='c')return;
+   if(locked()){actModal(true);return}
    if(!ev){ev={id:d.e,name:String(d.n||'مناسبة'),type:'wed',date:todayISO(),cur:'IQD',tpl:'',closed:false,helper:false,by:'',joined:0,entries:[]};S.events.push(ev)}else ev.helper=false}
+  else if(locked()){actModal(true);return}
   let add=0,upd=0;const by=String(d.by||'').slice(0,40);
   d.x.forEach(a=>{if(!Array.isArray(a)||!a[0]||!a[1])return;const y=cleanEntry({id:String(a[0]),name:a[1],amt:a[2],cur:a[3]?'USD':'IQD',kind:KIND_IDS[a[4]]||'cash',gram:a[5],qty:a[6],side:a[7]?'w':'m',grp:a[8],note:a[9],ts:a[10],by});
    const o=ev.entries.find(z=>z.id===y.id);if(o){const th=o.thanked,rt=o.returned;Object.assign(o,y,{thanked:th,returned:rt});upd++}else{ev.entries.push(y);add++}});
@@ -812,7 +815,7 @@ function rGive(){
  const cs=[...new Set([...Object.keys(tot),...Object.keys(rec)])],gk=V.gkind||'cash';
  let h=banner()+gl('سجّل الواجب اللي إنت دفعته بمناسبات الناس، وينطرح وحده من حسابهم.')+
  '<div class="sm"><div><small>استلمتُ (مناسباتي)</small>'+(cs.map(c=>'<b>'+money(rec[c]||0,c)+'</b>').join('')||'<b>—</b>')+'</div><div><small>دفعتُ (لغيري)</small>'+(cs.map(c=>'<b>'+money(tot[c]||0,c)+'</b>').join('')||'<b>—</b>')+'</div></div>'+
- '<form id="gf" class="card" autocomplete="off"><div class="qrow"><input id="gn" placeholder="اسم صاحب المناسبة" autocomplete="off" autocorrect="off" spellcheck="false" value="'+esc(V.gname)+'">'+(hasContacts()?'<button type="button" id="gct" class="mic" aria-label="من جهات الاتصال">📇</button>':'')+'</div>'+chips('gk',KINDS,gk)+'<div class="g2" style="margin-top:8px"><input id="gm" inputmode="decimal" placeholder="'+(gk==='cash'?'المبلغ':gk==='gold'?'الغرامات':gk==='sheep'?'العدد':'القيمة (اختياري)')+'" autocomplete="off"><input id="go" placeholder="المناسبة (مثلاً: عرس ابنه)" autocomplete="off" value="'+esc(V.gocc||'')+'"></div><div class="ap" id="gmp"></div><div class="g2" style="margin-top:8px"><input id="gd" type="date" value="'+todayISO()+'"><input id="gt" placeholder="ملاحظة (اختياري)" autocomplete="off"></div>'+(gk==='cash'||gk==='gift'?chips('gc',CURS,'IQD'):'')+'<button class="pri wide" style="margin:6px 0 0">حفظ ＋</button></form>';
+ (locked()?'':'<form id="gf" class="card" autocomplete="off"><div class="qrow"><input id="gn" placeholder="اسم صاحب المناسبة" autocomplete="off" autocorrect="off" spellcheck="false" value="'+esc(V.gname)+'">'+(hasContacts()?'<button type="button" id="gct" class="mic" aria-label="من جهات الاتصال">📇</button>':'')+'</div>'+chips('gk',KINDS,gk)+'<div class="g2" style="margin-top:8px"><input id="gm" inputmode="decimal" placeholder="'+(gk==='cash'?'المبلغ':gk==='gold'?'الغرامات':gk==='sheep'?'العدد':'القيمة (اختياري)')+'" autocomplete="off"><input id="go" placeholder="المناسبة (مثلاً: عرس ابنه)" autocomplete="off" value="'+esc(V.gocc||'')+'"></div><div class="ap" id="gmp"></div><div class="g2" style="margin-top:8px"><input id="gd" type="date" value="'+todayISO()+'"><input id="gt" placeholder="ملاحظة (اختياري)" autocomplete="off"></div>'+(gk==='cash'||gk==='gift'?chips('gc',CURS,'IQD'):'')+'<button class="pri wide" style="margin:6px 0 0">حفظ ＋</button></form>');
  const l=S.given.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
  h+=l.length?l.map(g=>'<div class="row" data-g="'+g.id+'"><div class="l1"><b>'+esc(g.name)+'</b><span class="am">'+itemH(g)+'</span></div><small class="mu">'+[esc(g.occ),fmtDate(g.date),esc(g.note)].filter(Boolean).join('، ')+'</small><div class="acts"><button data-a="ed">✎</button><button class="dg" data-a="del">🗑</button></div></div>').join(''):'<div class="card mu">لم تسجّل شيئاً بعد.</div>';
  $('#main').innerHTML=h;V.gname='';V.gocc=''}
@@ -1085,8 +1088,8 @@ function trialTxt(){const T=trial();
 let trialBusy=false;
 async function syncTrial(loud){
  if(trialBusy||!CFG.API||lic().st!=='free')return;trialBusy=true;
- try{await devReady;const j=await post('/trial',{app:CFG.APP,dev:DEV,fp:fpr()});const t=readT(j.token);
-  if(t&&t.dev===DEV){ls.s('dn_trial',j.token);ck.s('dn_trial',j.token);KV.s('trial',j.token);ls.s('dn_toff',String(t.now-Date.now()));ls.s('dn_tmax',String(t.now));render();if(loud)toast(trial().st==='on'?'بدأت تجربتك المجانية ✓':'انتهت التجربة المجانية لهذا الهاتف')}}
+ try{await devReady;const j=await post('/trial',{app:CFG.APP,dev:DEV,fp:fpr(),aid:aidOf()});const t=readT(j.token);
+  if(t&&t.dev===DEV){ls.s('dn_trial',j.token);ck.s('dn_trial',j.token);KV.s('trial',j.token);ls.s('dn_toff',String(t.now-Date.now()));ls.s('dn_tmax',String(t.now));ck.s('dn_toff',String(t.now-Date.now()));ck.s('dn_tmax',String(t.now));render();lockNag();if(loud)toast(trial().st==='on'?'بدأت تجربتك المجانية ✓':'انتهت التجربة المجانية لهذا الهاتف')}}
  catch(e){if(loud)toast(errMsg(e))}
  trialBusy=false}
 async function syncLic(){const L=lic();if(!CFG.API||!L.pid)return;
@@ -1102,14 +1105,22 @@ function fpr(){const p=[];
  try{const c=document.createElement('canvas');c.width=240;c.height=60;const x=c.getContext('2d');x.textBaseline='top';x.font='16px Arial';x.fillStyle='#f60';x.fillRect(10,10,100,30);x.fillStyle='#069';x.fillText('Wajib ✓ 2026 دفتر',4,20);x.strokeStyle='rgba(120,30,200,.7)';x.beginPath();x.arc(150,30,20,0,6);x.stroke();p.push(sha256(c.toDataURL()))}catch(e){}
  try{const g=document.createElement('canvas').getContext('webgl');if(g){const d=g.getExtension('WEBGL_debug_renderer_info');p.push(g.getParameter(d?d.UNMASKED_VENDOR_WEBGL:g.VENDOR),g.getParameter(d?d.UNMASKED_RENDERER_WEBGL:g.RENDERER))}}catch(e){}
  return sha256(p.join('|'))}
+/* القفل بعد التجربة: البيانات تبقى تنعرض وتنصدّر، والإضافة والتعديل يحتاجان اشتراك */
+const aidOf=()=>{try{return NAT&&NAT.aid?String(NAT.aid()||'').slice(0,64):''}catch(e){return''}};
+const payOn=()=>CFG.on!==false;
+const locked=()=>lic().st!=='active'&&trial().st!=='on';
+function lockHTML(){if(!locked()||ls.g('dn_pend'))return'';const L=lic(),T=trial();
+ const t=L.st==='expired'?['⏰ انتهى اشتراكك السنوي','بياناتك محفوظة وتنعرض وتنصدّر. جدّد حتى ترجع تضيف وتعدّل.']:T.st==='none'?['🌐 افتح الإنترنت مرة وحدة','حتى تبدأ تجربتك المجانية ('+CFG.TRIAL+' أيام كاملة).']:T.st==='clock'?['⏰ ساعة هاتفك مو مضبوطة','صحّح التاريخ والوقت وافتح الإنترنت، وبعدها افتح التطبيق.']:['🔒 خلصت التجربة المجانية ('+CFG.TRIAL+' أيام)','بياناتك محفوظة وتنعرض وتنصدّر. حتى ترجع تضيف وتعدّل، اشترك.'];
+ const btn=T.st==='none'&&L.st!=='expired'?'<button class="pri" data-a="trial">ابدأ التجربة</button>':T.st==='clock'&&L.st!=='expired'?'':payOn()?'<button class="pri" data-a="renew">'+(L.st==='expired'?'جدّد '+fmt(CFG.RENEW):'اشترك '+fmt(CFG.NEW))+' د.ع</button>':'<button class="pri" data-a="renew">💳 الدفع يتفعّل قريباً</button>';
+ return'<div class="lockc"><b>'+t[0]+'</b><span>'+t[1]+'</span>'+btn+'</div>'}
+let nagged=false;
+function lockNag(){if(nagged||!locked()||window.__link||$('.md')||ls.g('dn_pend'))return;const T=trial();if(lic().st!=='expired'&&(T.st==='none'||T.st==='clock'))return;nagged=true;setTimeout(()=>{if(!$('.md'))actModal(false)},400)}
 function licBanner(){const L=lic();
  if(L.st==='active'&&L.left<=14)return'<div class="banner"><span>⏳ ينتهي اشتراكك بعد '+L.left+' يوماً ('+fmtDate(dayISO(L.exp))+').</span><button class="pri" data-a="renew">جدّد '+fmt(CFG.RENEW)+'</button></div>';
- if(L.st==='expired')return'<div class="banner"><span>⏰ انتهى اشتراكك. بياناتك والنسخ والتصدير تعمل، لكن إضافة الأسماء الجديدة متوقفة.</span><button class="pri" data-a="renew">جدّد '+fmt(CFG.RENEW)+'</button></div>';
  if(L.st==='free'&&ls.g('dn_pend'))return'<div class="banner"><span>⏳ ننتظر تأكيد الدفع… يتفعّل وحده خلال لحظات.</span><button data-a="chk">تحقّق</button></div>';
  if(L.st==='free'){const T=trial();
   if(T.st==='on')return'<div class="banner"><span>🎁 تجربة مجانية: باقي '+leftTxt(T.left)+'.</span><button class="pri" data-a="renew">اشترك</button></div>';
-  if(T.st==='none')return'<div class="banner"><span>🌐 افتح الإنترنت لتبدأ تجربتك المجانية ('+CFG.TRIAL+' أيام).</span><button class="pri" data-a="trial">ابدأ</button></div>';
-  return'<div class="banner"><span>'+trialTxt().replace(/<\/?b>/g,'')+'</span><button class="pri" data-a="renew">اشترك '+fmt(CFG.NEW)+'</button></div>'}
+  return''}
  return''}
 function transferModal(pre){
  const{el,close}=modal('<h3>🔁 نقل الاشتراك</h3><div class="hint">انتقلتَ إلى هاتف جديد؟ اكتب رمز الاسترجاع (تجده في «الاشتراك» على هاتفك القديم أو داخل ملف النسخة الاحتياطية). يمكن النقل 3 مرات، ولا تدفع مرة ثانية.</div><input id="t_p" placeholder="رمز الاسترجاع" autocomplete="off" style="direction:ltr;text-align:center" value="'+esc(pre||'')+'"><div class="bt"><button class="pri" id="t_ok">نقل</button><button class="gh" id="t_x">إغلاق</button></div>');
@@ -1132,7 +1143,7 @@ function actModal(limit){
  else if(L.st==='expired')st='<p class="mq">⏰ انتهى اشتراكك في <b>'+fmtDate(dayISO(L.exp))+'</b>. بياناتك محفوظة والتصدير والنسخ يعملان، لكن لا يمكن إضافة أسماء جديدة حتى تجدّد.</p>';
  else st='<p class="mq">'+trialTxt()+'</p>';
  const showPay=L.st!=='active'||L.left<=30;
- const{el,close}=modal('<h3>🔑 الاشتراك</h3>'+st+(showPay?'<div class="hint">'+(plan==='new'?'اشتراك أول مرة <b>'+fmt(CFG.NEW)+' د.ع</b> يشمل سنة كاملة بأسماء بلا حدود، ثم التجديد السنوي <b>'+fmt(CFG.RENEW)+' د.ع</b> فقط.':'التجديد لسنة إضافية <b>'+fmt(CFG.RENEW)+' د.ع</b>.')+' ادفع بالبطاقة أو المحفظة، ثم يتفعّل وحده.</div><button class="pri wide" id="a_pay">'+(plan==='new'?'ادفع ':'جدّد ')+fmt(price)+' د.ع</button><button class="wide" id="a_chk">دفعتُ ولم يتفعّل — تحقّق</button>':'')+
+ const{el,close}=modal('<h3>🔑 الاشتراك</h3>'+st+(showPay&&!payOn()?'<div class="lockc"><b>💳 الدفع يتفعّل قريباً</b><span>نكمل ربط الدفع الإلكتروني. بياناتك محفوظة، وتگدر تراسلنا على صفحتنا.</span></div>'+fbBtn():showPay?'<div class="hint">'+(plan==='new'?'اشتراك أول مرة <b>'+fmt(CFG.NEW)+' د.ع</b> يشمل سنة كاملة بأسماء بلا حدود، ثم التجديد السنوي <b>'+fmt(CFG.RENEW)+' د.ع</b> فقط.':'التجديد لسنة إضافية <b>'+fmt(CFG.RENEW)+' د.ع</b>.')+' ادفع بالبطاقة أو المحفظة، ثم يتفعّل وحده.</div><button class="pri wide" id="a_pay">'+(plan==='new'?'ادفع ':'جدّد ')+fmt(price)+' د.ع</button><button class="wide" id="a_chk">دفعتُ ولم يتفعّل — تحقّق</button>':'')+
  (pid?'<label>رمز الاسترجاع (سرّي — احتفظ به لنقل الاشتراك إلى هاتف جديد)</label><div class="devid" style="font-size:16px">'+esc(pid)+'</div><button class="gh wide" id="a_pc">نسخ الرمز</button>':'')+
  '<button class="wide" id="a_tr">🔁 نقل الاشتراك من هاتف آخر</button><details><summary class="mu" style="cursor:pointer;margin:6px 0">خيارات متقدمة</summary><label>معرّف جهازك</label><div class="devid">'+DEV+'</div><button class="gh" id="a_cp">نسخ المعرّف</button><label>لديك ترخيص نصي؟</label><input id="a_c" placeholder="الصق الترخيص هنا" autocomplete="off" style="direction:ltr"><button class="pri wide" id="a_ok" style="margin-top:8px">تفعيل بالترخيص</button></details><div class="bt"><button class="gh" id="a_x">إغلاق</button></div>');
  $('#a_x',el).onclick=close;$('#a_cp',el).onclick=()=>copy(DEV);
@@ -1157,7 +1168,7 @@ function rDebt(){
  const tot={in:{},out:{}};S.debts.forEach(d=>{const r=dRem(d);if(r>0)tot[d.dir][d.cur]=(tot[d.dir][d.cur]||0)+r});
  const tile=(l,o)=>'<div><small>'+l+'</small>'+(Object.keys(o).map(c=>'<b>'+money(o[c],c)+'</b>').join('')||'<b>—</b>')+'</div>';
  let h=banner()+gl('سجّل منو مطلوب إلك أو إنت مطلوب له، ولمن يسدّد اضغط «تسديد».')+'<div class="sm">'+tile('لي عند الناس',tot.in)+tile('عليّ للناس',tot.out)+'</div>'+
- '<form id="df" class="card" autocomplete="off">'+chips('dd_d',[['in','لي عند فلان'],['out','عليّ لفلان']],'in')+'<input id="dn" placeholder="اسم الشخص" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div class="g2" style="margin-top:8px"><input id="dm" inputmode="decimal" placeholder="المبلغ" autocomplete="off"><input id="dt" placeholder="ملاحظة (اختياري)" autocomplete="off"></div><div class="ap" id="dmp"></div><label>موعد السداد (اختياري)</label><input id="du" type="date">'+chips('dd_c',CURS,'IQD')+'<button class="pri wide" style="margin:6px 0 0">حفظ ＋</button></form>';
+ (locked()?'':'<form id="df" class="card" autocomplete="off">'+chips('dd_d',[['in','لي عند فلان'],['out','عليّ لفلان']],'in')+'<input id="dn" placeholder="اسم الشخص" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div class="g2" style="margin-top:8px"><input id="dm" inputmode="decimal" placeholder="المبلغ" autocomplete="off"><input id="dt" placeholder="ملاحظة (اختياري)" autocomplete="off"></div><div class="ap" id="dmp"></div><label>موعد السداد (اختياري)</label><input id="du" type="date">'+chips('dd_c',CURS,'IQD')+'<button class="pri wide" style="margin:6px 0 0">حفظ ＋</button></form>');
  const open=S.debts.filter(d=>dRem(d)>0).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(b.ts||0)-(a.ts||0));
  const paid=S.debts.filter(d=>dRem(d)<=0).sort((a,b)=>(b.ts||0)-(a.ts||0));
  h+=open.length?open.map(dRow).join(''):'<div class="card mu">لا ديون مفتوحة.</div>';
@@ -1237,7 +1248,9 @@ function rateModal(){
 const SUBS={debt:'🤝 الديون',upc:'📅 مناسبات الناس',trash:'🗂 المحذوفات'};
 const gl=t=>'<div class="gl">👈 '+t+'</div>';
 const FBP='https://www.facebook.com/naqradigital';
-const fbBtn=()=>'<button class="wide fbb" data-fb="1">💬 اقتراحاتكم وإضافاتكم نستقبلها عبر مراسلة صفحتنا «نقرة رقمية»</button>';
+const fbBtn=()=>'<div class="shr2"><b>نستقبل اقتراحاتكم، وشاركوا التطبيق إذا عجبكم 🌹</b><div class="g2"><button data-fb="1">💬 راسل صفحتنا</button><button data-sha="1">📲 شارك التطبيق</button></div></div>';
+const shareApp=()=>shareText('«الواجب» من نقرة رقمية: دفتر تسجّل بيه نقوط مناسباتك، ويحسبلك منو إلك ومنو عليك.\nجرّبه: https://naqradigital.com/alwajib/');
+document.addEventListener('click',e=>{if(e.target.closest('[data-sha]'))shareApp()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-fb]'))openExt(FBP)});
 const isoOf=ts=>new Date(ts-new Date(ts).getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const isoAdd=n=>isoOf(Date.now()+n*864e5);
@@ -1250,13 +1263,13 @@ function rHome(){
  const empty=!S.events.length&&!S.given.length&&!S.debts.length;
  const cs=[...new Set([...Object.keys(rec),...Object.keys(giv)])];
  const tl=(l,o)=>'<div><small>'+l+'</small>'+(cs.map(c=>'<b>'+money(o[c]||0,c)+'</b>').join('')||'<b>—</b>')+'</div>';
- $('#main').innerHTML=gl('اختر شنو تريد تسوي من الأزرار الكبيرة، أو ابحث عن أي اسم.')+
+ $('#main').innerHTML=lockHTML()+gl('اختر شنو تريد تسوي من الأزرار الكبيرة، أو ابحث عن أي اسم.')+
  '<input id="hs" type="search" class="srch" placeholder="🔍 ابحث عن أي اسم…" autocomplete="off" autocorrect="off" spellcheck="false" value="'+esc(V.hq||'')+'"><div id="hsr"></div>'+
  '<button class="hb p" data-h="rec"><span class="i">🎉</span><span><b>سجّل نقوط مناسبتي</b><small>عرسك أو فاتحتك… اكتب منو دفع وشكد</small></span></button>'+
  '<button class="hb" data-h="giv"><span class="i">📤</span><span><b>سجّل واجب دفعته</b><small>رحت لمناسبة أحد ودفعت؟ سجّله هنا</small></span></button>'+
- '<button class="hb" data-h="ret"><span class="i">⚖️</span><span><b>منو إلي ومنو عليّ</b><small>لكل شخص: شكد دفعلك وشكد تردّله</small></span></button>'+evBanner()+
+ '<button class="hb" data-h="ret"><span class="i">⚖️</span><span><b>منو إلي ومنو عليّ</b><small>لكل شخص: شكد دفعلك وشكد تردّله</small></span></button>'+evBanner(1)+
  (empty?'<div class="card dm"><b>🧪 أول مرة؟ جرّب بمثال</b><small>نضيف لك عرس تجريبي بأسماء وهمية حتى تشوف شلون يشتغل، وتمسحه بلمسة وحدة.</small><button class="wide" data-h="demo">🧪 جرّب بمثال</button></div>':'<div class="sm">'+tl('استلمتُ بمناسباتي',rec)+tl('دفعتُ للناس',giv)+'</div>')+
- '<div class="h2b"><button data-h="debt">🤝 الديون</button><button data-h="upc">📅 مناسبات الناس</button><button data-h="year">📆 ملخص السنة</button><button data-h="trash">🗂 الأرشيف والمحذوفات</button></div>';
+ '<div class="h2b"><button data-h="debt">🤝 الديون</button><button data-h="upc">📅 مناسبات الناس</button><button data-h="year">📆 ملخص السنة</button><button data-h="trash">🗂 الأرشيف والمحذوفات</button></div>'+fbBtn();
  if(V.hq)homeSearch()}
 function homeSearch(){
  const box=$('#hsr');if(!box)return;const q=norm(V.hq||'');if(!q){box.innerHTML='';return}
@@ -1558,7 +1571,7 @@ $('#hy').onclick=()=>{ls.s('dn_hide',ls.g('dn_hide')==='1'?'0':'1');applyTheme()
 /* ====== الترحيب ====== */
 function welcome(again){
  const L=lic();
- const{el,close}=modal('<div class="wl"><img class="lg big" src="'+ICON+'" alt=""><h2>دفتر الواجب</h2><p class="wl1">سجّل نقوط أعراسك وفواتحك ومناسباتك، واعرف بضغطة ماذا تردّ لكل شخص.</p><div class="wl2"><div>💍 سجّل من دفع في عرسك أو فاتحتك بالاسم والمبلغ</div><div>⚖️ اعرف ماذا تردّ لكل شخص في مناسبته</div><div>📄 كشف PDF مرتّب، وشكر بالواتساب بضغطة</div><div>🔒 بياناتك في هاتفك فقط، بلا حساب ولا تسجيل</div></div><div class="price"><div><b>'+CFG.TRIAL+' أيام</b><small>تجربة كاملة مجاناً</small></div><div class="hl"><b>'+fmt(CFG.NEW)+' د.ع</b><small>سنة كاملة بلا حدود</small></div><div><b>'+fmt(CFG.RENEW)+' د.ع</b><small>التجديد السنوي</small></div></div><div class="hint">⚠️ بياناتك محفوظة في هذا الهاتف فقط. خذ «نسخة احتياطية» من القائمة ⋮ بين وقت وآخر، حتى لا تضيع إن تغيّر الهاتف.</div><button class="pri wide" id="w_go">'+(again?'حسناً':'ابدأ الآن')+'</button>'+(canInstall()?'<button class="wide" id="w_in">📲 ثبّت التطبيق على هاتفك</button>':'')+(again?'':'<button class="gh wide" id="w_rs">📥 عندك نسخة سابقة؟ استرجعها</button>')+(again?'<div class="cr2"><div class="nq"><img src="naqra-mark.png" alt=""><span>من <b>نقرة رقمية</b></span></div><div>© ٢٠٢٦ نقرة رقمية. جميع الحقوق محفوظة.</div><div>التطبيق وتصميمه وفكرته ملك نقرة رقمية، ويُمنع نسخه أو بيعه.</div><div><a data-fb="1" style="cursor:pointer;text-decoration:underline">💬 اقتراحاتكم وإضافاتكم: راسلوا صفحتنا «نقرة رقمية»</a></div><div>الإصدار '+APPV+'، <a href="/terms">الشروط</a>، <a href="/privacy">الخصوصية</a></div></div>':'')+'</div>',()=>ls.s('dn_wl','1'));
+ const{el,close}=modal('<div class="wl"><img class="lg big" src="'+ICON+'" alt=""><h2>دفتر الواجب</h2><p class="wl1">سجّل نقوط أعراسك وفواتحك ومناسباتك، واعرف بضغطة ماذا تردّ لكل شخص.</p><div class="wl2"><div>💍 سجّل من دفع في عرسك أو فاتحتك بالاسم والمبلغ</div><div>⚖️ اعرف ماذا تردّ لكل شخص في مناسبته</div><div>📄 كشف PDF مرتّب، وشكر بالواتساب بضغطة</div><div>🔒 بياناتك في هاتفك فقط، بلا حساب ولا تسجيل</div></div><div class="price"><div><b>'+CFG.TRIAL+' أيام</b><small>تجربة كاملة مجاناً</small></div><div class="hl"><b>'+fmt(CFG.NEW)+' د.ع</b><small>سنة كاملة بلا حدود</small></div><div><b>'+fmt(CFG.RENEW)+' د.ع</b><small>التجديد السنوي</small></div></div><div class="hint">⚠️ بياناتك محفوظة في هذا الهاتف فقط. خذ «نسخة احتياطية» من القائمة ⋮ بين وقت وآخر، حتى لا تضيع إن تغيّر الهاتف.</div><button class="pri wide" id="w_go">'+(again?'حسناً':'ابدأ الآن')+'</button>'+(canInstall()?'<button class="wide" id="w_in">📲 ثبّت التطبيق على هاتفك</button>':'')+(again?'':'<button class="gh wide" id="w_rs">📥 عندك نسخة سابقة؟ استرجعها</button>')+(again?'<div class="cr2"><div class="nq"><img src="naqra-mark.png" alt=""><span>من <b>نقرة رقمية</b></span></div><div>© ٢٠٢٦ نقرة رقمية. جميع الحقوق محفوظة.</div><div>التطبيق وتصميمه وفكرته ملك نقرة رقمية، ويُمنع نسخه أو بيعه.</div><div><a data-fb="1" style="cursor:pointer;text-decoration:underline">💬 نستقبل اقتراحاتكم على صفحتنا «نقرة رقمية»</a>، <a data-sha="1" style="cursor:pointer;text-decoration:underline">📲 شاركوا التطبيق إذا عجبكم</a></div><div>الإصدار '+APPV+'، <a href="/terms">الشروط</a>، <a href="/privacy">الخصوصية</a></div></div>':'')+'</div>',()=>ls.s('dn_wl','1'));
  $('#w_go',el).onclick=close;if($('#w_in',el))$('#w_in',el).onclick=()=>{close();installModal()};if($('#w_rs',el))$('#w_rs',el).onclick=()=>{close();restore()}}
 
 /* ====== القائمة ====== */
@@ -1568,8 +1581,8 @@ function menu(){
  const{el,close}=modal('<h3>القائمة</h3>'+mi('act','🔑 الاشتراك',(L.st==='active'?'فعّال حتى '+fmtDate(dayISO(L.exp)):L.st==='expired'?'منتهٍ — جدّد بـ '+fmt(CFG.RENEW)+' د.ع':(trial().st==='on'?'تجربة مجانية: باقي '+leftTxt(trial().left):trial().st==='none'?'التجربة المجانية لم تبدأ بعد':'انتهت التجربة — اشترك بـ '+fmt(CFG.NEW)+' د.ع')))+
  '<div class="mh">💾 بياناتي</div>'+mi('bk','💾 نسخة احتياطية','احفظها على Google Drive حتى ما تضيع.')+mi('mv','📲 نقل لموبايل جديد','بياناتك واشتراكك سوا، بخطوتين.')+mi('rs','📥 استرجاع نسخة','من ملف حفظته قبل.')+mi('csv','📊 تصدير Excel','كل المناسبات والحساب بملف واحد.')+mi('yr','📆 ملخص السنة','شكد استلمت وشكد دفعت والفرق.')+mi('tr','🗂 الأرشيف والمحذوفات','رجّع أي شي حذفته.')+mi('da','🗑 حذف كل البيانات','تروح للمحذوفات وتگدر ترجعها.','dg')+
  '<div class="mh">⚙️ الإعدادات</div>'+mi('hd',hd?'👁 إظهار المبالغ':'🙈 إخفاء المبالغ','حتى محد يشوفها لو أحد جنبك.')+mi('th',dk?'☀️ الوضع النهاري':'🌙 الوضع الليلي','')+mi('rate','💵 سعر الدولار',fmt(rate())+' دينار لكل دولار.')+mi('pin','🔒 قفل برقم سري',pin?'مفعّل':'غير مفعّل')+
- '<div class="mh">❓ المساعدة</div>'+mi('tu','🔁 شرح التطبيق من البداية','')+(hasDemo()?mi('dx','🧪 امسح المثال',''):mi('dm','🧪 جرّب بمثال','عرس تجريبي تتعلم عليه، وتمسحه بلمسة.'))+(canInstall()?mi('in','📲 تثبيت التطبيق','يفتح بشاشة كاملة مثل أي تطبيق.'):'')+mi('fb','💬 اقتراحاتكم وإضافاتكم','راسلنا على صفحتنا «نقرة رقمية» بفيسبوك.')+mi('ab','ℹ️ عن التطبيق','المزايا والأسعار والحقوق.'));
- el.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;close();if(m==='bk')doBackup();else if(m==='rs')restore();else if(m==='csv')xlsxAll();else if(m==='yr')yearModal();else if(m==='th'){ls.s('dn_th',dk?'light':'dark');applyTheme()}else if(m==='pin')pinModal();else if(m==='act')actModal(false);else if(m==='ab')welcome(true);else if(m==='rate')rateModal();else if(m==='in')installModal();else if(m==='mv')moveModal();else if(m==='tr')setTab('trash');else if(m==='da')delAll();else if(m==='hd')$('#hy').click();else if(m==='tu')tour();else if(m==='dm')loadDemo();else if(m==='dx')clearDemo();else if(m==='fb')openExt(FBP)}}
+ '<div class="mh">❓ المساعدة</div>'+mi('tu','🔁 شرح التطبيق من البداية','')+(hasDemo()?mi('dx','🧪 امسح المثال',''):mi('dm','🧪 جرّب بمثال','عرس تجريبي تتعلم عليه، وتمسحه بلمسة.'))+(canInstall()?mi('in','📲 تثبيت التطبيق','يفتح بشاشة كاملة مثل أي تطبيق.'):'')+mi('fb','💬 اقتراحاتكم وإضافاتكم','راسلنا على صفحتنا «نقرة رقمية» بفيسبوك.')+mi('sha','📲 شارك التطبيق','إذا عجبك، شاركه ويّا أهلك وأصدقائك.')+mi('ab','ℹ️ عن التطبيق','المزايا والأسعار والحقوق.'));
+ el.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;close();if(m==='bk')doBackup();else if(m==='rs')restore();else if(m==='csv')xlsxAll();else if(m==='yr')yearModal();else if(m==='th'){ls.s('dn_th',dk?'light':'dark');applyTheme()}else if(m==='pin')pinModal();else if(m==='act')actModal(false);else if(m==='ab')welcome(true);else if(m==='rate')rateModal();else if(m==='in')installModal();else if(m==='mv')moveModal();else if(m==='tr')setTab('trash');else if(m==='da')delAll();else if(m==='hd')$('#hy').click();else if(m==='tu')tour();else if(m==='dm')loadDemo();else if(m==='dx')clearDemo();else if(m==='fb')openExt(FBP);else if(m==='sha')shareApp()}}
 $('#main').addEventListener('click',e=>{const a=e.target.closest('[data-a=chk]');if(a)pollPay(false)});
 
 /* ====== الأرقام العربية ====== */
@@ -1582,7 +1595,7 @@ new MutationObserver(ms=>{ms.forEach(m=>{if(m.type==='characterData'){const p=m.
 /* ====== التحديث التلقائي ======
    التطبيق (أندرويد وآيفون) يقرأ دائماً أحدث نسخة من الموقع، وبياناتك تبقى في هاتفك.
    هنا نعلم المستخدم بالتحديث، ونفحص كل فترة إن نزلت نسخة أحدث وهو فاتح التطبيق. */
-const VERN=2.11;
+const VERN=2.12;
 function verBanner(){return window.__upd?'<div class="banner"><span>✨ نسخة جديدة من «الواجب» جاهزة'+(window.__upd.note?': '+esc(window.__upd.note):'')+'</span><button class="pri" data-a="upd">حدّث الآن</button></div>':window.__apk?'<div class="banner"><span>📲 نسخة أحدث من تطبيق الأندرويد متوفرة.</span><button class="pri" data-a="apk">تنزيل</button></div>':''}
 let lastChk=0;
 function checkUpdate(){
@@ -1613,9 +1626,10 @@ const hashLic=()=>{const m=location.hash.match(/lic=([A-Za-z0-9_.\-]+)/),p=locat
  if(/^#install\b/.test(location.hash)){try{history.replaceState({a:1},'',location.pathname)}catch(e){}setTimeout(()=>{if(canInstall())installModal()},350)}};
 hashLic();addEventListener('hashchange',hashLic);
 if(!CFG.API)CFG.API=ls.g('dn_api')||'';
-if(/^https?:/.test(location.protocol)){fetch('config.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j.api==='string'&&j.api&&/^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost)/.test(j.api)){CFG.API=j.api;ls.s('dn_api',j.api)}if(CFG.API)fetch(CFG.API.replace(/\/$/,'')+'/health',{cache:'no-store'}).catch(()=>{});pollPay(true);render();devReady.then(()=>{syncTrial(false);syncLic()})}).catch(()=>{});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if(/^https?:/.test(location.protocol)){fetch('config.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j.api==='string'&&j.api&&/^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost)/.test(j.api)){CFG.API=j.api;ls.s('dn_api',j.api)}if(CFG.API)fetch(CFG.API.replace(/\/$/,'')+'/cfg?app='+CFG.APP,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&typeof c.on==='boolean'){CFG.on=c.on;ls.s('dn_on',c.on?'1':'0');render()}}).catch(()=>{});pollPay(true);render();devReady.then(()=>{syncTrial(false);syncLic()})}).catch(()=>{});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-today();arNode(document.body);lockUI();render();pollPay(true);devReady.then(render);setTimeout(checkUpdate,3000);
+if(ls.g('dn_on'))CFG.on=ls.g('dn_on')==='1';
+today();arNode(document.body);lockUI();render();setTimeout(lockNag,2500);pollPay(true);devReady.then(render);setTimeout(checkUpdate,3000);
 if(!ls.g('dn_tour')&&!window.__link)tour();
 if(NAT&&NAT.remind)S.upc.filter(u=>u.rem&&daysTo(u.date)>=0).forEach(u=>remOn(u,true));
 })();
