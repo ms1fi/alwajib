@@ -3,100 +3,311 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>نقرة رقمية | تطبيقات عراقية تسهّل يومك</title>
-<meta name="description" content="نقرة رقمية: تطبيقات عراقية مرتّبة تشتغل على هاتفك، بياناتك تبقى عندك، وتتحدّث وحدها.">
-<meta name="theme-color" content="#0e2a5c">
+<title>نقرة رقمية | تطبيقات عراقية احترافية تسهّل يومك</title>
+<meta name="description" content="نقرة رقمية (Naqra Digital): المظلة الرسمية لتطبيقات عراقية احترافية — الأستاذ الرقمي، دفتر الواجب، وطبعة Print. تعمل على هاتفك، تحفظ خصوصيتك، وتتحدّث تلقائياً.">
+<meta name="theme-color" content="#073326">
 <link rel="canonical" href="https://naqradigital.com/">
 <link rel="icon" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
 <meta property="og:site_name" content="نقرة رقمية">
-<meta property="og:title" content="نقرة رقمية | تطبيقات عراقية تسهّل يومك">
-<meta property="og:description" content="تطبيقات عراقية مرتّبة تشتغل على هاتفك، بياناتك تبقى عندك، وتتحدّث وحدها.">
+<meta property="og:title" content="نقرة رقمية | تطبيقات عراقية احترافية تسهّل يومك">
+<meta property="og:description" content="الأستاذ الرقمي، دفتر الواجب، وتطبيقات نقرة رقمية العراقية — تصميم فخم، خصوصية كاملة، وتحديث تلقائي.">
 <meta property="og:url" content="https://naqradigital.com/">
 <meta property="og:image" content="https://naqradigital.com/naqra-512.png">
 <meta property="og:locale" content="ar_IQ">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://naqradigital.com/#org","name":"نقرة رقمية","alternateName":"Naqra Digital","url":"https://naqradigital.com/","logo":"https://naqradigital.com/naqra-512.png","sameAs":["https://www.facebook.com/naqradigital"]},
+{"@type":"WebSite","@id":"https://naqradigital.com/#site","url":"https://naqradigital.com/","name":"نقرة رقمية","inLanguage":"ar","publisher":{"@id":"https://naqradigital.com/#org"}},
+{"@type":"ItemList","name":"تطبيقات نقرة رقمية","itemListElement":[
+{"@type":"ListItem","position":1,"name":"الأستاذ الرقمي","url":"https://teacher.naqradigital.com/"},
+{"@type":"ListItem","position":2,"name":"دفتر الواجب","url":"https://naqradigital.com/alwajib/"},
+{"@type":"ListItem","position":3,"name":"طبعة Print","url":"https://tabaa.naqradigital.com/"}
+]}
+]}
+</script>
 <style>
+:root{
+  --bg:#F3F5F8;--card:#FFFFFF;--line:#E2E8F0;--ink:#0F172A;--sub:#334155;--muted:#475569;
+  --em:#064E3B;--em2:#0D7A5F;--gold:#C59B38;--gold-soft:#FEF3C7;
+  --navy:#0B1F3A;--shadow:0 8px 26px -8px rgba(15,23,42,.08);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0D1512;--card:#15211D;--line:#24352F;--ink:#F8FAFC;--sub:#CBD5E1;--muted:#94A3B8;
+    --em:#109675;--em2:#34D399;--gold:#E5C158;--gold-soft:rgba(229,193,88,.14);
+    --shadow:0 10px 28px -8px rgba(0,0,0,.45);
+  }
+}
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--navy:#0e2a5c;--navy2:#071a3d;--teal:#00b383;--ink:#14213a;--paper:#f5f6f9;--line:#e1e5ee}
-body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;font-weight:700;background:var(--paper);color:var(--ink);line-height:1.85;font-size:16px}
-.top{background:radial-gradient(120% 90% at 50% -10%,#1d4a96 0%,var(--navy) 45%,var(--navy2) 100%);color:#fff;text-align:center;padding:42px 18px 92px;border-bottom:3px solid var(--teal)}
-.top img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.top h1{font-size:34px;font-weight:900;margin-top:12px;letter-spacing:.5px}
-.top .en{font-size:13px;letter-spacing:4px;color:#7fe9c9;margin-top:-2px}
-.top p{font-size:17px;margin-top:10px;color:#fff}
-.wrap{max-width:720px;margin:-64px auto 0;padding:0 16px 40px}
-h2{font-size:21px;font-weight:900;margin:28px 4px 12px;color:var(--navy)}
-.card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 24px rgba(14,42,92,.08);overflow:hidden;margin-bottom:14px}
-.app{display:flex;gap:14px;align-items:center;padding:16px;text-decoration:none;color:inherit}
-.app img{flex:none;width:72px;height:72px;border-radius:18px}
-.app b{font-size:21px;font-weight:900;display:block}
-.app span{font-size:15px;display:block;color:var(--ink)}
-.app .pr{margin-top:4px;font-size:14px;color:#0b7a5a}
-.app .go{margin-inline-start:auto;flex:none;background:var(--navy);color:#fff;border-radius:12px;padding:8px 16px;font-size:15px}
-.dl{display:flex;gap:8px;padding:0 16px 16px}
-.dl a{flex:1;text-align:center;text-decoration:none;border-radius:13px;padding:11px 6px;font-size:15px;font-weight:900}
-.dl .and{background:#6d1a2b;color:#fff}.dl .ios{background:#eef1f6;color:var(--navy);border:1px solid var(--line)}
-.feat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.feat div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:15px}
-.feat i{display:block;font-style:normal;font-size:24px}
-.steps{counter-reset:s;display:grid;gap:10px}
-.steps div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-size:15.5px}
-.steps div::before{counter-increment:s;content:counter(s,arabic-indic);flex:none;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}
-.soon{text-align:center;color:var(--ink);font-size:15px;background:#fff;border:1px dashed #b9c3d6;border-radius:16px;padding:12px}
-nav.f{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:30px}
-nav.f a{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 14px;text-decoration:none;font-size:15px;color:var(--navy)}
-footer{text-align:center;margin-top:18px;font-size:14px;color:var(--ink)}
-footer img{width:26px;height:26px;border-radius:7px;vertical-align:middle;margin-left:6px}
-@media(max-width:380px){.feat{grid-template-columns:1fr}.app img{width:60px;height:60px}.app b{font-size:19px}}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Tajawal","Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.7;font-size:15.5px;-webkit-font-smoothing:antialiased;
+}
+.hero{
+  background:radial-gradient(120% 90% at 50% -15%,#116750 0%,#073B2E 48%,#061F2A 100%);
+  color:#fff;padding:20px 16px 76px;position:relative;overflow:hidden;
+  border-bottom:2px solid rgba(229,193,88,.55);
+}
+.topbar{
+  max-width:780px;margin:0 auto 22px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand-sm{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;font-weight:900;font-size:16px}
+.brand-sm img{width:34px;height:34px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.28)}
+.topnav{display:flex;gap:8px;flex-wrap:wrap}
+.topnav a{
+  color:#E2F8EE;text-decoration:none;font-size:13px;font-weight:800;padding:6px 12px;
+  border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);
+}
+.hero-c{max-width:640px;margin:0 auto;text-align:center}
+.hero-logo{
+  width:84px;height:84px;border-radius:24px;box-shadow:0 14px 34px rgba(0,0,0,.38);
+  border:2px solid rgba(229,193,88,.55);display:block;margin:0 auto 12px;
+}
+.hero h1{font-size:32px;font-weight:900;letter-spacing:.2px;line-height:1.25}
+.hero .en{font-size:11.5px;letter-spacing:4px;color:#F3DC9B;font-weight:800;margin-top:2px}
+.hero p{font-size:16px;color:#E2F8EE;margin:10px auto 0;max-width:520px;font-weight:600}
+
+.wrap{max-width:780px;margin:-48px auto 0;padding:0 14px 44px;position:relative;z-index:2}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin:24px 4px 12px}
+.sec-h h2{font-size:19px;font-weight:900;color:var(--ink)}
+.sec-h span{font-size:12.5px;font-weight:800;color:var(--em2)}
+
+.app-card{
+  background:var(--card);border:1px solid var(--line);border-radius:24px;
+  box-shadow:var(--shadow);padding:16px;margin-bottom:14px;
+}
+.app-top{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.app-ic{
+  flex:none;width:68px;height:68px;border-radius:20px;overflow:hidden;
+  box-shadow:0 8px 18px -4px rgba(15,23,42,.22);border:1px solid rgba(255,255,255,.25);
+  display:grid;place-items:center;
+}
+.app-ic img{width:100%;height:100%;object-fit:cover;display:block}
+.app-meta{min-width:0;flex:1}
+.app-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.app-meta b{font-size:19.5px;font-weight:900;color:var(--ink);line-height:1.25}
+.badge{
+  font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;
+  background:rgba(16,150,117,.12);color:var(--em);border:1px solid rgba(16,150,117,.26);
+}
+.badge.gold{background:var(--gold-soft);color:#92400E;border-color:rgba(217,119,6,.3)}
+@media(prefers-color-scheme:dark){.badge.gold{color:#FDE68A}}
+.app-meta p{font-size:14px;color:var(--sub);margin-top:4px;font-weight:600;line-height:1.55}
+.app-domain{display:inline-block;margin-top:4px;font-size:12px;font-weight:800;color:var(--em2);direction:ltr}
+
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  text-decoration:none;font-weight:800;font-size:13.5px;border-radius:14px;
+  padding:10px 8px;min-height:44px;text-align:center;transition:transform .14s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn.pri{
+  background:linear-gradient(140deg,#0D7A5F,#064E3B);color:#fff;
+  box-shadow:0 5px 14px -4px rgba(6,78,59,.42);
+}
+.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.burg{background:linear-gradient(140deg,#881337,#5B1026);color:#fff;box-shadow:0 5px 14px -4px rgba(136,19,55,.35)}
+.btn svg{width:17px;height:17px;flex:none}
+
+.app-card.soon-card{border-style:dashed;opacity:.92}
+.tabaa-ic{background:linear-gradient(145deg,#2563EB,#1D4ED8);color:#fff}
+.tabaa-ic svg{width:34px;height:34px}
+
+.feat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.feat{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;
+  display:flex;align-items:flex-start;gap:11px;box-shadow:var(--shadow);
+}
+.fic{
+  flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;
+  box-shadow:0 6px 14px -4px rgba(15,23,42,.24),inset 0 1px 1px rgba(255,255,255,.32);
+}
+.fic svg{width:21px;height:21px}
+.fic.em{background:linear-gradient(145deg,#109675,#065F46)}
+.fic.bl{background:linear-gradient(145deg,#3B82F6,#1D4ED8)}
+.fic.vi{background:linear-gradient(145deg,#8B5CF6,#6D28D9)}
+.fic.am{background:linear-gradient(145deg,#F59E0B,#B45309)}
+.feat > div b{display:block;font-size:14.5px;font-weight:900;color:var(--ink);margin-bottom:2px}
+.feat > div span{display:block;font-size:13px;color:var(--sub);font-weight:600;line-height:1.5}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.step{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 12px;
+  text-align:center;box-shadow:var(--shadow);
+}
+.step i{
+  display:inline-grid;place-items:center;width:32px;height:32px;border-radius:11px;
+  background:linear-gradient(145deg,#0D7A5F,#064E3B);color:#fff;font-style:normal;font-weight:900;font-size:15px;margin-bottom:8px;
+}
+.step b{display:block;font-size:14px;font-weight:900;color:var(--ink);margin-bottom:2px}
+.step span{display:block;font-size:12.5px;color:var(--sub);font-weight:600}
+
+nav.foot-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:28px}
+nav.foot-nav a{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 14px;
+  text-decoration:none;font-size:13.5px;font-weight:800;color:var(--ink);
+}
+footer{text-align:center;margin-top:16px;font-size:13px;color:var(--muted);font-weight:700}
+footer img{width:22px;height:22px;border-radius:6px;vertical-align:middle;margin-left:6px}
+
+@media(max-width:600px){
+  .acts{grid-template-columns:1fr 1fr}
+  .acts .btn:first-child{grid-column:1 / -1}
+  .feat-grid,.steps{grid-template-columns:1fr}
+  .hero h1{font-size:27px}
+  .app-ic{width:60px;height:60px;border-radius:17px}
+  .app-meta b{font-size:18px}
+}
 </style>
 </head>
 <body>
-<header class="top">
- <img src="naqra-192.png" alt="نقرة رقمية">
- <h1>نقرة رقمية</h1>
- <div class="en">NAQRA DIGITAL</div>
- <p>تطبيقات عراقية مرتّبة، تشتغل على هاتفك وتسهّل يومك.</p>
+<header class="hero">
+ <div class="topbar">
+  <a class="brand-sm" href="/"><img src="naqra-192.png" alt="شعار نقرة رقمية"><span>نقرة رقمية</span></a>
+  <nav class="topnav" aria-label="التنقل">
+   <a href="#apps">التطبيقات</a>
+   <a href="#why">المزايا</a>
+   <a href="/contact.html">تواصل معنا</a>
+  </nav>
+ </div>
+ <div class="hero-c">
+  <img class="hero-logo" src="naqra-192.png" alt="نقرة رقمية">
+  <h1>نقرة رقمية</h1>
+  <div class="en">NAQRA DIGITAL</div>
+  <p>منظومة تطبيقات عراقية احترافية تعمل على هاتفك بخصوصية كاملة وتتحدّث تلقائياً تحت نطاق واحد.</p>
+ </div>
 </header>
+
 <main class="wrap">
- <div class="card">
-  <a class="app" href="alwajib/">
-   <img src="alwajib/icon-192.png" alt="دفتر الواجب">
-   <div><b>دفتر الواجب</b><span>سجّل نقوط الأعراس والفواتح والمناسبات، واعرف كم تردّ لكل شخص.</span><span class="pr">تجربة كاملة مجاناً ٣ أيام</span></div>
-   <span class="go">افتح</span>
-  </a>
-  <div class="dl"><a class="and" href="/alwajib/alwajib.apk" download="alwajib.apk">⬇️ تطبيق الأندرويد</a><a class="ios" href="/alwajib/#install">🍎 تثبيت على الآيفون</a></div>
- </div>
- <div class="card">
-  <a class="app" href="https://teacher.naqradigital.com/">
-   <img src="https://teacher.naqradigital.com/assets/icon-192.png" alt="الأستاذ الرقمي">
-   <div><b>الأستاذ الرقمي</b><span>سجلات المدرسة وورقة الأسئلة وجدول الدروس للمدرّس العراقي.</span><span class="pr">مجاني</span></div>
-   <span class="go">افتح</span>
-  </a>
- </div>
- <div class="soon">تطبيقات جديدة تنضاف هنا أول بأول.</div>
+ <section id="apps">
+  <!-- 1. الأستاذ الرقمي -->
+  <article class="app-card">
+   <a class="app-top" href="https://teacher.naqradigital.com/">
+    <div class="app-ic"><img src="https://teacher.naqradigital.com/assets/icon-192.png" alt="الأستاذ الرقمي"></div>
+    <div class="app-meta">
+     <div class="app-row">
+      <b>الأستاذ الرقمي</b>
+      <span class="badge">مجاني بالكامل</span>
+      <span class="badge gold" id="dt-ver">v27.20</span>
+     </div>
+     <p>التطبيق الشامل للمدرّس وإدارة المدرسة في العراق: سجلات الدرجات، ورقة الأسئلة، جدول المدرسة بلا تضارب، الوورد والكتابة المباشرة A4، وهمزة وصل.</p>
+     <span class="app-domain">teacher.naqradigital.com</span>
+    </div>
+   </a>
+   <div class="acts">
+    <a class="btn pri" href="https://github.com/ms1fi/appteacher/raw/main/digital-teacher-latest.apk">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+     تحميل للأندرويد (APK)
+    </a>
+    <a class="btn sec" href="https://teacher.naqradigital.com/iphone.html">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 18h.01"/></svg>
+     للآيفون
+    </a>
+    <a class="btn sec" href="https://teacher.naqradigital.com/">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+     صفحة التطبيق
+    </a>
+   </div>
+  </article>
 
- <h2>ليش نقرة رقمية؟</h2>
- <div class="feat">
-  <div><i>📱</i>تطبيق حقيقي للأندرويد، وعلى الآيفون يفتح بشاشة كاملة.</div>
-  <div><i>🔒</i>بياناتك تبقى في هاتفك، بلا حساب ولا تسجيل.</div>
-  <div><i>✨</i>يتحدّث وحده، كل ميزة جديدة توصلك بدون تنزيل.</div>
-  <div><i>💾</i>نسخة احتياطية سهلة واسترجاعها بأي وقت.</div>
- </div>
+  <!-- 2. دفتر الواجب -->
+  <article class="app-card">
+   <a class="app-top" href="/alwajib/">
+    <div class="app-ic"><img src="alwajib/icon-192.png" alt="دفتر الواجب"></div>
+    <div class="app-meta">
+     <div class="app-row">
+      <b>دفتر الواجب</b>
+      <span class="badge gold">تجربة مجانية ٣ أيام</span>
+     </div>
+     <p>سجّل نقوط الأعراس والفواتح والمناسبات العائلية والاجتماعية بدقة، واعرف فوراً كم تردّ لكل شخص بلا نسيان.</p>
+     <span class="app-domain">naqradigital.com/alwajib</span>
+    </div>
+   </a>
+   <div class="acts">
+    <a class="btn burg" href="/alwajib/alwajib.apk" download="alwajib.apk">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+     تحميل للأندرويد (APK)
+    </a>
+    <a class="btn sec" href="/alwajib/#install">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 18h.01"/></svg>
+     تثبيت على الآيفون
+    </a>
+    <a class="btn sec" href="/alwajib/">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+     افتح التطبيق
+    </a>
+   </div>
+  </article>
 
- <h2>كيف أشتري؟</h2>
- <div class="steps">
-  <div>افتح التطبيق اللي تحتاجه وجرّبه مجاناً.</div>
-  <div>اضغط «اشترك» وادفع إلكترونياً بأمان.</div>
-  <div>يتفعّل اشتراكك على هاتفك وحده فوراً.</div>
- </div>
+  <!-- 3. طبعة Print (قريباً ضمن منظومة نقرة رقمية) -->
+  <article class="app-card soon-card">
+   <div class="app-top">
+    <div class="app-ic tabaa-ic">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    </div>
+    <div class="app-meta">
+     <div class="app-row">
+      <b>طبعة Print</b>
+      <span class="badge">قريباً</span>
+     </div>
+     <p>نظام الطباعة والملفات الذكي للمطابع والمكاتب والمستخدمين — ضمن منظومة نقرة رقمية.</p>
+     <span class="app-domain">tabaa.naqradigital.com</span>
+    </div>
+   </div>
+  </article>
+ </section>
 
- <nav class="f">
-  <a href="/privacy">الخصوصية</a>
-  <a href="/terms">الشروط والاسترجاع</a>
-  <a href="/contact">تواصل معنا</a>
+ <section id="why">
+  <div class="sec-h"><h2>لماذا نقرة رقمية؟</h2><span>معايير جودة واحدة</span></div>
+  <div class="feat-grid">
+   <div class="feat">
+    <span class="fic em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 18h.01"/></svg></span>
+    <div><b>أندرويد وآيفون</b><span>تطبيق أندرويد حقيقي سريع، ونسخة آيفون بشاشة كاملة بدون تعقيد.</span></div>
+   </div>
+   <div class="feat">
+    <span class="fic bl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+    <div><b>خصوصية تامة</b><span>بياناتك تبقى على هاتفك ولا تُباع ولا تُشارك، مع نسخ احتياطي اختياري.</span></div>
+   </div>
+   <div class="feat">
+    <span class="fic vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></span>
+    <div><b>تحديث تلقائي صامت</b><span>المزايا والإصلاحات الجديدة تصلك تلقائياً داخل التطبيق دون إعادة تثبيت.</span></div>
+   </div>
+   <div class="feat">
+    <span class="fic am"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+    <div><b>حفظ واسترجاع آمن</b><span>أرشفة تلقائية ونسخ احتياطي مرن لاستعادة بياناتك في أي وقت.</span></div>
+   </div>
+  </div>
+ </section>
+
+ <section>
+  <div class="sec-h"><h2>كيف تبدأ؟</h2><span>٣ خطوات بسيطة</span></div>
+  <div class="steps">
+   <div class="step"><i>١</i><b>اختر التطبيق</b><span>تصفّح تطبيقات نقرة رقمية واختر ما يناسب عملك اليومي.</span></div>
+   <div class="step"><i>٢</i><b>ثبّته بثوانٍ</b><span>حمّل ملف الأندرويد أو أضِفه لشاشة الآيفون بضغطة واحدة.</span></div>
+   <div class="step"><i>٣</i><b>استخدمه فوراً</b><span>ابدأ مباشرة بدون إنترنت، وتصلك التحديثات القادمة تلقائياً.</span></div>
+  </div>
+ </section>
+
+ <nav class="foot-nav" aria-label="روابط قانونية وتواصل">
+  <a href="https://teacher.naqradigital.com/">الأستاذ الرقمي</a>
+  <a href="/alwajib/">دفتر الواجب</a>
+  <a href="/privacy.html">الخصوصية</a>
+  <a href="/terms.html">الشروط والاسترجاع</a>
+  <a href="/contact.html">تواصل معنا</a>
   <a href="https://www.facebook.com/naqradigital" rel="noopener">فيسبوك</a>
  </nav>
- <footer><img src="/alwajib/naqra-mark.png" alt="">© ٢٠٢٦ نقرة رقمية. جميع الحقوق محفوظة<br>naqradigital.com</footer>
+ <footer><img src="/alwajib/naqra-mark.png" alt="">© ٢٠٢٧ نقرة رقمية · جميع الحقوق محفوظة — <span dir="ltr">naqradigital.com</span></footer>
 </main>
+<script>
+fetch("https://raw.githubusercontent.com/ms1fi/appteacher/main/version.json",{cache:"no-store"})
+  .then(function(r){return r.json()})
+  .then(function(j){if(j&&j.v){var el=document.getElementById("dt-ver");if(el)el.textContent="v"+j.v;}})
+  .catch(function(){});
+</script>
 </body>
 </html>
